@@ -110,9 +110,18 @@ function episodeGate(show, ep, backEp, signal, onPlay, onBack) {
       const adShown = await vastPreroll(signal);
       if (signal.aborted) return;
       if (!adShown) {
-        /* 无广告填充时不放行解锁，避免收入漏洞；按钮保持可重试 */
-        unlock.disabled = false;
-        unlock.textContent = '⚠ Ad not ready — tap to retry';
+        /* HilltopAds 无填充 → Adsterra Smartlink 兜底：打开合作站点一次即算完成解锁 */
+        unlock.outerHTML = `<a id="adUnlockBtn" href="${SMARTLINK}" target="_blank" rel="noopener" ` +
+          `style="display:block;text-align:center;padding:14px 16px;border:none;border-radius:12px;` +
+          `background:linear-gradient(90deg,#16a34a,#8b5cf6);color:#fff;font-size:16px;font-weight:700;` +
+          `text-decoration:none">打开合作站点完成解锁 · Open partner page</a>`;
+        const link = layer.querySelector('#adUnlockBtn');
+        link.addEventListener('click', () => {
+          grantUnlock(show.id, to);
+          markFirstUnlock();
+          layer.remove();
+          onPlay(true);
+        });
         return;
       }
     }
