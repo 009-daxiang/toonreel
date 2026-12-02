@@ -284,3 +284,66 @@ function fillBanner(id, slotId) {
   /* adsbygoogle push needs to run after the <ins> is in the DOM */
   try { (adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
 }
+
+/* ============================================================
+   ADSTERRA DISPLAY BANNER (300x250) — 每页一个，位置：播放器下方
+   （watch 页）或页脚上方（index 等无播放器页面）。沙箱 iframe
+   挂载，规避 Adsterra 脚本的 document.write 限制。
+   ============================================================ */
+const ADSTERRA_BANNERS = {
+  desktop: {
+    key: '8f72de595a2ad974f99a6e26fe1a827c',
+    src: 'https://bancadeltempoidea.org/22/8f72de595a2ad974f99a6e26fe1a827c',
+    width: 300,
+    height: 250
+  },
+  mobile: {
+    key: '683567b57d68f89e53925d3f46c8ea02',
+    src: 'https://bancadeltempoidea.org/22/683567b57d68f89e53925d3f46c8ea02',
+    width: 320,
+    height: 50
+  }
+};
+
+function adsterraBannerNode() {
+  const vw = window.innerWidth || document.documentElement.clientWidth || 1024;
+  const unit = vw < 640 ? ADSTERRA_BANNERS.mobile : ADSTERRA_BANNERS.desktop;
+  const wrap = document.createElement('div');
+  wrap.className = 'ad-banner-slot';
+  wrap.style.cssText = 'margin:14px auto;text-align:center;max-width:' + (unit.width + 20) + 'px';
+  const conf = JSON.stringify({
+    key: unit.key, format: 'iframe',
+    height: unit.height, width: unit.width, params: {}
+  });
+  const inner = '<scr' + 'ipt>atOptions = ' + conf + ';</scr' + 'ipt>' +
+                '<scr' + 'ipt src="' + unit.src + '"></scr' + 'ipt>';
+  const frame = document.createElement('iframe');
+  frame.width = String(unit.width);
+  frame.height = String(unit.height);
+  frame.setAttribute('scrolling', 'no');
+  frame.setAttribute('frameborder', '0');
+  frame.setAttribute('title', 'advertisement');
+  frame.style.cssText = 'border:0;display:block;margin:0 auto';
+  frame.setAttribute('srcdoc', inner.replace(/"/g, '&quot;'));
+  wrap.appendChild(frame);
+  return wrap;
+}
+
+function mountAdsterraBanners() {
+  try {
+    if (document.querySelector('.ad-banner-slot')) return;
+    const player = document.getElementById('player');
+    if (player) {
+      player.insertAdjacentElement('afterend', adsterraBannerNode());
+      return;
+    }
+    const footer = document.querySelector('footer');
+    if (footer) footer.insertAdjacentElement('beforebegin', adsterraBannerNode());
+  } catch (e) { console.warn('[Ads] banner mount skipped:', e); }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', mountAdsterraBanners);
+} else {
+  mountAdsterraBanners();
+}
