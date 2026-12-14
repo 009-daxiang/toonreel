@@ -9,7 +9,9 @@
         VAST tags are what most networks give you: Adsterra,
         BidMachine, Galaksion, or a direct-sold campaign.
       → a light VAST parser picks the video file and plays it
-        in the player (skippable, auto-continues the episode).
+        in the player (skippable, auto-continues the episode),
+        firing the VAST impression/start/error pixels so the
+        network actually records the ad.
 
    2. DISPLAY BANNERS (home + watch pages)
       → set banners.adsense.client + slot ids from AdSense.
@@ -117,6 +119,7 @@ function episodeGate(show, ep, backEp, signal, onPlay, onBack) {
           `text-decoration:none">打开合作站点完成解锁 · Open partner page</a>`;
         const link = layer.querySelector('#adUnlockBtn');
         link.addEventListener('click', () => {
+          window.YTVisitorAnalytics?.track?.('smartlink_open');
           grantUnlock(show.id, to);
           markFirstUnlock();
           layer.remove();
@@ -135,14 +138,19 @@ function episodeGate(show, ep, backEp, signal, onPlay, onBack) {
 
 async function vastPreroll(signal) {
   const player = document.getElementById('player');
-  let mediaUrl;
+  let adData;
   try {
-    mediaUrl = await resolveVastMediaFile(AD_CONFIG.preroll.vastTagUrl, signal);
+    adData = await resolveVastAd(AD_CONFIG.preroll.vastTagUrl, signal);
   } catch (error) {
-    if (!signal.aborted) console.warn('[Player] Ad request failed; continuing playback.', error);
+    if (!signal.aborted) { window.YTVisitorAnalytics?.track?.('ad_nofill'); console.warn('[Player] Ad request failed; continuing playback.', error); }
     return false;
   }
-  if (signal.aborted || !mediaUrl) return false;
+  if (signal.aborted || !adData || !adData.mediaUrl) {
+    /* VAST 返回无填充 → 按协议上报 303(no ad),平台才能正确记录请求 */
+    fireVastErrors(adData && adData.errorUrls, 303);
+    window.YTVisitorAnalytics?.track?.('ad_nofill');
+    return false;
+  }
 
   const adShown = await new Promise(resolve => {
     const layer = document.createElement('div');
@@ -164,6 +172,14 @@ async function vastPreroll(signal) {
     }, 1000);
     let finished = false;
     let played = false;
+    let reported = false;
+    /* VAST impression + start tracking: fire once, only when playback truly starts */
+    function reportShown() {
+      if (reported) return;
+      reported = true;
+      adData.impressions.forEach(fireVastBeacon);
+      adData.startUrls.forEach(fireVastBeacon);
+    }
     function finish() {
       if (finished) return;
       finished = true;
@@ -178,19 +194,25 @@ async function vastPreroll(signal) {
     }
     document.addEventListener('yt688:langchange', translate);
     signal.addEventListener('abort', finish, { once: true });
-    ad.addEventListener('ended', finish, { once: true });
+    ad.addEventListener('ended', () => { if (!finished) window.YTVisitorAnalytics?.track?.('ad_complete'); finish(); }, { once: true });
     ad.addEventListener('error', () => {
+      if (!finished) { fireVastErrors(adData.errorUrls, 503); window.YTVisitorAnalytics?.track?.('ad_error'); }
       if (!finished) console.warn('[Player] Ad media failed; continuing playback.', ad.error);
       finish();
     }, { once: true });
-    skip.addEventListener('click', finish);
-    ad.src = mediaUrl;
+    if (adData.clickThrough) {
+      ad.style.cursor = 'pointer';
+      ad.addEventListener('click', () => window.open(adData.clickThrough, '_blank', 'noopener'));
+    }
+    skip.addEventListener('click', () => { if (!finished) window.YTVisitorAnalytics?.track?.('ad_skip'); finish(); });
+    ad.src = adData.mediaUrl;
     player.appendChild(layer);
-    ad.play().then(() => { played = true; }).catch(() => {
+    const startPlayback = () => { if (!played) { played = true; reportShown(); window.YTVisitorAnalytics?.track?.('ad_play'); } };
+    ad.play().then(startPlayback).catch(() => {
       if (finished) return;
       ad.muted = true;
-      ad.play().then(() => { played = true; }).catch(error => {
-        if (!finished) console.warn('[Player] Ad playback failed; continuing playback.', error);
+      ad.play().then(startPlayback).catch(error => {
+        if (!finished) { fireVastErrors(adData.errorUrls, 503); console.warn('[Player] Ad playback failed; continuing playback.', error); }
         finish();
       });
     });
@@ -198,19 +220,66 @@ async function vastPreroll(signal) {
   return !!adShown;
 }
 
-async function resolveVastMediaFile(tagUrl, signal, depth = 0) {
+/* ---------- VAST beacon helpers ----------
+   A bare <video> playback never tells the network the ad ran: VAST requires
+   firing the <Impression>/<Tracking event="start"> pixel URLs ourselves.
+   Without them the platform records zero impressions (and zero revenue). */
+function fireVastBeacon(url) {
+  if (!url) return;
+  try { new Image().src = url; } catch {}
+}
+function fireVastErrors(urls, code) {
+  (urls || []).forEach(url => fireVastBeacon(url.replace('[ERRORCODE]', String(code))));
+}
+
+async function resolveVastAd(tagUrl, signal, depth = 0) {
   const response = await fetch(tagUrl, { cache: 'no-store', signal });
   if (!response.ok) throw Error(`Ad tag returned HTTP ${response.status}`);
   const doc = new DOMParser().parseFromString(await response.text(), 'application/xml');
+  const urlsOf = (scope, tag) => [...scope.querySelectorAll(tag)].map(n => n.textContent.trim()).filter(Boolean);
+  const startUrlsOf = (scope) => [...scope.querySelectorAll('Tracking')]
+    .filter(n => (n.getAttribute('event') || '').toLowerCase() === 'start')
+    .map(n => n.textContent.trim()).filter(Boolean);
+  /* root-level <Error> pixels (outside any Ad/Wrapper) report chain-wide failures */
+  const rootErrorUrls = () => [...doc.querySelectorAll('Error')]
+    .filter(n => !n.closest('Ad') && !n.closest('Wrapper'))
+    .map(n => n.textContent.trim()).filter(Boolean);
   if (depth < 2) {
     const wrapper = doc.querySelector('Wrapper VASTAdTagURI');
-    if (wrapper) return resolveVastMediaFile(wrapper.textContent.trim(), signal, depth + 1);
+    if (wrapper) {
+      const inner = await resolveVastAd(wrapper.textContent.trim(), signal, depth + 1);
+      const wrapperNode = doc.querySelector('Wrapper');
+      /* wrapper-level Error pixels cover the whole chain (incl. downstream no-fill) */
+      const errorUrls = [...new Set(urlsOf(wrapperNode, 'Error').concat(rootErrorUrls()))];
+      if (!inner || !inner.mediaUrl) {
+        return { mediaUrl: null, impressions: [], startUrls: [], clickThrough: null, errorUrls };
+      }
+      return {
+        mediaUrl: inner.mediaUrl,
+        impressions: [...new Set(urlsOf(wrapperNode, 'Impression').concat(inner.impressions))],
+        startUrls: [...new Set(startUrlsOf(wrapperNode).concat(inner.startUrls))],
+        clickThrough: inner.clickThrough,
+        errorUrls
+      };
+    }
   }
   const files = [...doc.querySelectorAll('Linear MediaFile')];
   const best = files.find(f => (f.getAttribute('type') || '').includes('mp4'))
            || files.find(f => (f.getAttribute('delivery') || 'progressive') === 'progressive')
            || files[0];
-  return best ? best.textContent.trim() : null;
+  if (!best) {
+    return { mediaUrl: null, impressions: [], startUrls: [], clickThrough: null,
+             errorUrls: rootErrorUrls() };
+  }
+  /* in a pod of several <Ad> nodes, only the ad actually played may report */
+  const owner = best.closest('Ad') || doc;
+  return {
+    mediaUrl: best.textContent.trim(),
+    impressions: urlsOf(owner, 'Impression'),
+    startUrls: startUrlsOf(owner),
+    clickThrough: owner.querySelector('ClickThrough')?.textContent.trim() || null,
+    errorUrls: [...new Set(urlsOf(owner, 'Error').concat(rootErrorUrls()))]
+  };
 }
 
 /* demo preroll (placeholder creative, skippable) */
@@ -324,7 +393,10 @@ function adsterraBannerNode() {
   frame.setAttribute('frameborder', '0');
   frame.setAttribute('title', 'advertisement');
   frame.style.cssText = 'border:0;display:block;margin:0 auto';
-  frame.setAttribute('srcdoc', inner.replace(/"/g, '&quot;'));
+  /* setAttribute stores the raw string and escapes it itself; pre-escaping with
+     &quot; here double-escapes, so the iframe parses a script src wrapped in
+     literal quotes (a relative 404 URL) and the banner never loads. */
+  frame.setAttribute('srcdoc', inner);
   wrap.appendChild(frame);
   return wrap;
 }
