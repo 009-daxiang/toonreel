@@ -55,8 +55,8 @@ const AD_CONFIG = {
    PREROLL
    ============================================================ */
 
-/* ---------- EPISODE UNLOCK: EP1-5 free; rewarded unlock batches of 10 ---------- */
-const UNLOCK_FREE_EPS = 5;
+/* ---------- EPISODE UNLOCK: EP1-3 free; rewarded unlock batches of 10 ---------- */
+const UNLOCK_FREE_EPS = 3;
 const UNLOCK_BATCH = 10;
 const FIRST_UNLOCK_KEY = 'toonreel:first_unlock';
 const unlockKey = (id) => `toonreel:unlocked:${id}`;
