@@ -8,8 +8,6 @@ let show, currentEp; /* resolved in boot(), after the catalog loads */
 const player = document.getElementById('player');
 const autoNext = document.getElementById('autoNext');
 const playerError = document.getElementById('playerError');
-const inlinePlayBtn = document.getElementById('inlinePlayBtn');
-const inlinePlayIcon = document.getElementById('inlinePlayIcon');
 const prevBtn = document.getElementById('prevBtn');
 const exitFsBtn = document.getElementById('exitFsBtn');
 const video = document.getElementById('video');
@@ -26,27 +24,31 @@ const fsBtn = document.getElementById('fsBtn');
 const tapZone = document.getElementById('tapZone');
 const discIcon = document.getElementById('discIcon');
 const epList = document.getElementById('epList');
+const episodeSelect = document.getElementById('episodeSelect');
 
 const PLAY_PATH = 'M8 5l12 7-12 7z';
 const PAUSE_PATH = 'M7 5h4v14H7zM13 5h4v14h-4z';
 
 /* ---------- page info ---------- */
 function renderInfo() {
-  document.title = `${show.title} — YT688`;
+  const title = displayShowTitle(show);
+  document.title = `${title} — YT688`;
   const sb = document.getElementById('shareBtn');
-  if (sb) { sb.dataset.shareTitle = show.title; sb.dataset.shareId = show.id; }
+  if (sb) { sb.dataset.shareTitle = title; sb.dataset.shareId = show.id; }
+  const statuses = { Completed: 'status_completed', Ongoing: 'status_ongoing' };
+  const statusKey = Object.hasOwn(statuses, show.status) ? statuses[show.status] : null;
   document.getElementById('badges').innerHTML = `
     <span class="pill">${t('ai_original')}</span>
-    ${show.badge ? `<span class="pill ghost">${badgeLabel(show.badge)}</span>` : ''}
-    <span class="pill ghost">${show.status === 'Completed' ? t('status_completed') : t('status_ongoing')}</span>`;
-  document.getElementById('showTitle').textContent = show.title;
-  document.getElementById('showTagline').textContent = show.tagline;
+    ${show.badge ? `<span class="pill ghost">${escapeMarkup(badgeLabel(show.badge))}</span>` : ''}
+    ${statusKey ? `<span class="pill ghost">${t(statusKey)}</span>` : ''}`;
+  document.getElementById('showTitle').textContent = title;
+  document.getElementById('showTagline').textContent = displayShowTagline(show);
   document.getElementById('showStats').innerHTML = `
-    <span><b>⭐ ${show.rating.toFixed(1)}</b> ${t('rating')}</span>
+    ${Number.isFinite(show.rating) ? `<span><b>⭐ ${show.rating.toFixed(1)}</b> ${t('rating')}</span>` : ''}
     <span>${show.episodes} ${t('eps_total')}</span>
-    <span>${trGenres(show)}</span>
-    <span>${show.year}</span>`;
-  document.getElementById('showDesc').textContent = show.desc;
+    ${show.genres.length ? `<span>${escapeMarkup(trGenres(show))}</span>` : ''}
+    ${show.year ? `<span>${escapeMarkup(show.year)}</span>` : ''}`;
+  document.getElementById('showDesc').textContent = displayShowDesc(show);
   document.getElementById('epCount').textContent = `· ${show.episodes} ${t('eps_total')}`;
   document.getElementById('freeHint').textContent = t('free_with_ads');
   updateFavBtns();
@@ -62,33 +64,63 @@ function updateFavBtns() {
   infoFav.innerHTML = `${heartIcon(fav)}&nbsp;${fav ? t('in_list') : t('add_list')}`;
 }
 
-document.getElementById('favBtn').addEventListener('click', () => {
-  showToast(toggleFav(show.id) ? t('added_list') : t('removed_list'));
+async function toggleWatchFavorite() {
+  if (!show) return;
+  const saved = toggleFav(show.id);
+  if (saved === null) return;
   updateFavBtns();
-});
-document.getElementById('infoFav').addEventListener('click', () => {
-  showToast(toggleFav(show.id) ? t('added_list') : t('removed_list'));
-  updateFavBtns();
-});
+  const epoch = ViewerAccount.epoch;
+  const [result] = await Promise.allSettled([ViewerAccount.favoriteWrite(show.id)]);
+  if (result.status === 'fulfilled' && epoch === ViewerAccount.epoch) {
+    showToast(saved ? t('added_list') : t('removed_list'));
+  }
+}
+document.getElementById('favBtn').addEventListener('click', toggleWatchFavorite);
+document.getElementById('infoFav').addEventListener('click', toggleWatchFavorite);
 /* share button handled by js/share.js (multi-channel modal) */
 
 /* ---------- episode list ---------- */
 function renderEpisodes() {
-  epList.innerHTML = '';
+  const fragment = document.createDocumentFragment();
+  const options = document.createDocumentFragment();
   for (let ep = 1; ep <= show.episodes; ep++) {
     const btn = document.createElement('button');
-    btn.className = 'ep-item' + (ep === currentEp ? ' current' : '');
+    const label = 'ep_free';
+    btn.className = 'ep-item';
     btn.dataset.ep = ep;
-    btn.innerHTML = `
-      <span class="num">${ep}</span>
-      <span class="et">
-        <span class="name">${ep === currentEp ? '▶ ' : ''}${epTitle(show, ep)}</span>
-        <span class="sub">${ep === 1 ? t('ep_free') : '&nbsp;'}</span>
-      </span>`;
-    btn.addEventListener('click', () => selectEp(ep));
-    epList.appendChild(btn);
+    btn.innerHTML = '<span class="num"></span><span class="et"><span class="name"></span><span class="sub"></span></span>';
+    btn.querySelector('.num').textContent = ep;
+    const title = epTitle(show, ep);
+    const status = t(label);
+    btn.querySelector('.name').textContent = title;
+    btn.querySelector('.sub').textContent = status;
+    const episodeNumber = t('ep_n', { n: ep });
+    const optionTitle = title === episodeNumber ? title : `${episodeNumber} · ${title}`;
+    options.appendChild(new Option(`${optionTitle} · ${status}`, ep));
+    fragment.appendChild(btn);
   }
+  epList.replaceChildren(fragment);
+  episodeSelect.replaceChildren(options);
+  episodeSelect.disabled = false;
+  updateEpisodeSelection();
 }
+function updateEpisodeSelection() {
+  const previous = epList.querySelector('.current');
+  previous?.classList.remove('current');
+  previous?.removeAttribute('aria-current');
+  const selected = epList.querySelector(`[data-ep="${currentEp}"]`);
+  selected?.classList.add('current');
+  selected?.setAttribute('aria-current', 'true');
+  episodeSelect.value = String(currentEp);
+  const currentTitle = hudText();
+  document.getElementById('watchEpisodeTitle').textContent = currentTitle;
+  document.getElementById('hudEpNum').textContent = currentTitle;
+}
+episodeSelect.addEventListener('change', () => selectEp(Number(episodeSelect.value)));
+epList.addEventListener('click', event => {
+  const btn = event.target.closest('[data-ep]');
+  if (btn) selectEp(Number(btn.dataset.ep));
+});
 
 function selectEp(ep) {
   if (ep === currentEp || ep < 1 || ep > show.episodes) return;
@@ -97,7 +129,10 @@ function selectEp(ep) {
 }
 
 function updateUrl() {
-  history.replaceState(null, '', `watch.html?id=${show.id}&ep=${currentEp}`);
+  const url = new URL(location.href);
+  url.searchParams.set('id', show.id);
+  url.searchParams.set('ep', currentEp);
+  history.replaceState(null, '', url);
 }
 
 /* ---------- player ---------- */
@@ -108,40 +143,141 @@ function hudText() {
 }
 
 let loadVersion = 0;
-let trackedPlay = false;
+let episodeController;
+let activeMedia = null;
+let lastPlayableEp;
 let playerErrorKey = null;
+
 function loadEp(autoplay) {
+  savePlaybackPosition(true);
+  stopWatchClock();
   const version = ++loadVersion;
-  trackedPlay = false;
+  if (episodeController) episodeController.abort();
+  episodeController = new AbortController();
+  activeMedia = null;
+  clearSubtitleTrack();
+  updateCcButton();
+  video.pause();
+  hideTapToPlay();
   playerError.hidden = true;
   playerErrorKey = null;
-  video.pause();
   setPlayingUI(false);
   updateUrl();
-  document.getElementById('hudEpNum').textContent = hudText();
-  renderEpisodes();
+  updateEpisodeSelection();
+  document.getElementById('shareBtn').dataset.shareEpisode = currentEp;
   highlightNavBtns();
-  episodeGate(show.id, currentEp, () => {
-    if (version !== loadVersion) return;
-    video.poster = posterFor(show);
-    video.src = videoUrlFor(show, currentEp);
-    applySubtitles();
+
+  const source = videoUrlFor(show, currentEp);
+  player.classList.remove('is-gated');
+  playBtn.disabled = !source;
+  video.poster = posterFor(show, 'feature');
+  progress.value = 0;
+  tCur.textContent = tDur.textContent = '0:00';
+  if (!source && video.hasAttribute('src')) {
+    video.removeAttribute('src');
     video.load();
-    progress.value = 0;
-    tCur.textContent = tDur.textContent = '0:00';
+  }
+  if (!source) {
+    reportPlayerError('episode_unavailable', new Error('Episode has no video URL in the published catalog'), null);
+    return;
+  }
+  lastPlayableEp = currentEp;
+  const saved = getProgress()[show.id];
+  activeMedia = {
+    episode: currentEp, ownerEpoch: ViewerAccount.epoch,
+    resume: saved?.ep === currentEp && !saved.completed && saved.pct < 1 ? saved : null,
+    ready: false, started: false, completed: false,
+    watchedMs: 0, clockStart: null, engaged: false, lastSave: 0
+  };
+  video.src = source;
+  video.load();
+  applySubtitles();
+  /* free-TV ad gate: resolves after this playback's ad slot (if any) is done */
+  playbackAdGate(episodeController.signal).then(() => {
+    if (version !== loadVersion) return;
+    playBtn.disabled = false;
     if (autoplay) playVideo();
     else showTapToPlay();
   });
 }
 
-function reportPlayerError(key, error) {
+video.addEventListener('loadedmetadata', () => {
+  if (!activeMedia || !Number.isFinite(video.duration)) return;
+  const saved = activeMedia.resume;
+  if (saved) {
+    const seconds = Number.isFinite(saved.seconds) && saved.seconds > 0 ? saved.seconds : saved.pct * video.duration;
+    if (seconds > 0 && seconds < video.duration) video.currentTime = seconds;
+    activeMedia.resume = null;
+  }
+  activeMedia.ready = true;
+});
+
+function savePlaybackPosition(force = false) {
+  const media = activeMedia;
+  if (!media?.ready || media.ownerEpoch !== ViewerAccount.epoch || !media.started || media.completed || !Number.isFinite(video.duration) ||
+      video.duration <= 0 || video.currentTime <= 0) return;
+  const now = performance.now();
+  if (!force && now - media.lastSave < 2000) return;
+  if (video.currentTime === media.lastSavedSeconds) {
+    if (force) ViewerAccount.flushProgress(show.id);
+    return;
+  }
+  media.lastSave = now;
+  media.lastSavedSeconds = video.currentTime;
+  saveProgress(show.id, media.episode, video.currentTime / video.duration, video.currentTime, false, force);
+}
+
+function sampleWatchClock() {
+  const media = activeMedia;
+  if (!media || media.clockStart === null || media.engaged) return;
+  const now = performance.now();
+  media.watchedMs += now - media.clockStart;
+  media.clockStart = now;
+  if (media.watchedMs >= 10000) {
+    media.engaged = true;
+    window.YTVisitorAnalytics?.trackEpisode?.('watch10', { show: show.id, episode: media.episode });
+    window.PWA.markEngaged();
+  }
+}
+function stopWatchClock() {
+  sampleWatchClock();
+  if (activeMedia) activeMedia.clockStart = null;
+}
+video.addEventListener('playing', () => {
+  const media = activeMedia;
+  if (!media || video.paused || video.seeking) return;
+  if (media.completed) {
+    media.completed = false;
+    media.started = false;
+    media.watchedMs = 0;
+    media.engaged = false;
+  }
+  if (media.clockStart === null) media.clockStart = performance.now();
+  if (!media.started) {
+    media.started = true;
+    YTAnalytics.track('play', { show: show.id, ep: media.episode });
+    window.YTVisitorAnalytics?.trackEpisode?.('start', { show: show.id, episode: media.episode });
+  }
+});
+['pause', 'waiting', 'seeking', 'ended'].forEach(event => video.addEventListener(event, stopWatchClock));
+video.addEventListener('pause', () => savePlaybackPosition(true));
+window.addEventListener('viewer:leaving', () => { savePlaybackPosition(true); stopWatchClock(); });
+window.addEventListener('pageshow', event => {
+  if (event.persisted && activeMedia?.started && !video.paused && !video.seeking && video.readyState >= 3) {
+    activeMedia.clockStart = performance.now();
+  }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) savePlaybackPosition(true); });
+
+function reportPlayerError(key, error, src = video.currentSrc || video.src) {
   playerErrorKey = key;
-  console.error('[Player]', { show: show?.id, episode: currentEp, src: video.currentSrc || video.src, error }, error?.name, error?.message || error?.code);
+  console.error('[Player]', { show: show?.id, episode: currentEp, src, error }, error?.name, error?.message || error?.code);
   playerError.textContent = t(key);
   playerError.hidden = false;
 }
 
 function playVideo() {
+  if (!activeMedia) return;
   const version = loadVersion;
   return video.play().catch(error => {
     if (version !== loadVersion || error.name === 'AbortError') {
@@ -149,138 +285,190 @@ function playVideo() {
       return;
     }
     showTapToPlay();
-    reportPlayerError(error.name === 'NotAllowedError' ? 'tap_play' : 'play_failed', error);
+    if (error.name !== 'NotAllowedError') reportPlayerError('play_failed', error);
   });
 }
 
 /* Register once: changing episodes must not accumulate completion handlers. */
 video.addEventListener('ended', () => {
+  if (!activeMedia || activeMedia.ownerEpoch !== ViewerAccount.epoch || !video.ended) return;
+  activeMedia.completed = true;
+  saveProgress(show.id, currentEp, 1, video.duration, true);
   YTAnalytics.track('complete', { show: show.id, ep: currentEp });
   if (autoNext.getAttribute('aria-pressed') === 'true' && currentEp < show.episodes) goNext();
 });
 autoNext.addEventListener('click', () => {
-  autoNext.setAttribute('aria-pressed', String(autoNext.getAttribute('aria-pressed') !== 'true'));
+  const enabled = autoNext.getAttribute('aria-pressed') !== 'true';
+  autoNext.setAttribute('aria-pressed', String(enabled));
+  store.set('autonext', enabled);
 });
 
 function highlightNavBtns() {
-  document.getElementById('prevEp').disabled = currentEp <= 1;
-  document.getElementById('nextEp').disabled = currentEp >= show.episodes;
   nextBtn.disabled = currentEp >= show.episodes;
   prevBtn.disabled = currentEp <= 1;
 }
 
-document.getElementById('prevEp').addEventListener('click', goPrev);
 prevBtn.addEventListener('click', goPrev);
-document.getElementById('nextEp').addEventListener('click', goNext);
 nextBtn.addEventListener('click', goNext);
 function goNext() { if (show && currentEp < show.episodes) selectEp(currentEp + 1); }
 function goPrev() { if (show && currentEp > 1) selectEp(currentEp - 1); }
 
 /* ---------- subtitles (translated VTT per episode) ---------- */
-const SUB_LANGS = ['en', 'th', 'vi', 'id', 'ms', 'fil'];
-const SUB_LABEL = { en: 'English', th: 'ไทย', vi: 'Tiếng Việt', id: 'Indonesia', ms: 'Melayu', fil: 'Filipino' };
+const SUB_RELEASE = '202611281939cc1';
+const SUB_LABEL = { en: 'English', th: 'ไทย', vi: 'Tiếng Việt', id: 'Bahasa Indonesia', ms: 'Bahasa Melayu', fil: 'Filipino' };
+const SUB_STATUS = {
+  en: ['Off', 'No translated subtitles for this episode', 'Subtitles failed to load. Tap CC to retry.'],
+  zh: ['关闭', '本集没有外挂字幕', '字幕加载失败，点 CC 重试'],
+  zht: ['關閉', '本集沒有外掛字幕', '字幕載入失敗，點 CC 重試'],
+  th: ['ปิด', 'ตอนนี้ไม่มีคำบรรยายแปล', 'โหลดคำบรรยายไม่สำเร็จ แตะ CC เพื่อลองอีกครั้ง'],
+  vi: ['Tắt', 'Tập này chưa có phụ đề dịch', 'Không tải được phụ đề. Nhấn CC để thử lại.'],
+  id: ['Nonaktif', 'Episode ini belum memiliki takarir terjemahan', 'Takarir gagal dimuat. Ketuk CC untuk mencoba lagi.'],
+  ms: ['Tutup', 'Tiada sari kata terjemahan untuk episod ini', 'Sari kata gagal dimuatkan. Ketik CC untuk mencuba lagi.'],
+  fil: ['Naka-off', 'Walang isinaling subtitle para sa episode na ito', 'Hindi na-load ang subtitle. Pindutin ang CC upang subukang muli.']
+};
 const ccBtn = document.getElementById('ccBtn');
 const subToast = document.getElementById('subToast');
-let availSubs = [];   /* subtitle languages that exist for the current show */
-let subChoice = 'off';
-let subSaved = false;   /* true once the viewer explicitly picked a CC option */
-try {
-  const saved = localStorage.getItem('yt_sub_lang');
-  if (saved) { subChoice = saved; subSaved = true; }
-} catch (e) { /* private mode */ }
+subToast.setAttribute('role', 'status');
+let subPreference = null; // null follows the interface language; 'off' is an explicit choice.
+try { subPreference = localStorage.getItem('yt_sub_lang'); } catch (e) { /* storage unavailable */ }
+let episodeSubs = null;
+let indexFailed = false;
+let subTrack = null;
+let trackFailed = false;
+let subToastTimer;
 
-function subUrl(lang) { return `subtitles/${show.id}/ep${currentEp}.${lang}.vtt`; }
+function availableSubtitles() {
+  return episodeSubs?.[currentEp] || [];
+}
 
-/* Probe once per show: which subtitle languages exist (check episode 1). */
-async function probeSubs() {
-  const found = await Promise.all(SUB_LANGS.map(async (lang) => {
-    try {
-      const r = await fetch(`subtitles/${show.id}/ep1.${lang}.vtt`, { method: 'HEAD' });
-      return r.ok ? lang : null;
-    } catch (e) { return null; }
-  }));
-  availSubs = SUB_LANGS.filter(l => found.includes(l));
-  if (subChoice !== 'off' && !availSubs.includes(subChoice)) {
-    subChoice = availSubs.length ? 'en' : 'off';
+function selectedSubtitle() {
+  const available = availableSubtitles();
+  if (subPreference === 'off') return null;
+  if (available.includes(subPreference)) return subPreference;
+  return available.includes(currentLang) ? currentLang : null;
+}
+
+function updateCcButton() {
+  const [off, unavailable, retry] = SUB_STATUS[currentLang];
+  const failed = indexFailed || trackFailed;
+  const available = availableSubtitles().length > 0;
+  ccBtn.disabled = !activeMedia || (!available && !indexFailed);
+  ccBtn.classList.toggle('on', Boolean(subTrack) && !failed);
+  ccBtn.textContent = failed ? 'CC ↻' : 'CC';
+  ccBtn.title = failed ? retry : available ? 'CC · ' + (SUB_LABEL[selectedSubtitle()] || off) : unavailable;
+  ccBtn.setAttribute('aria-label', ccBtn.title);
+  if (failed) showSubtitleStatus(true);
+}
+
+function showSubtitleStatus(persistent = false) {
+  clearTimeout(subToastTimer);
+  subToast.textContent = ccBtn.title;
+  subToast.hidden = false;
+  if (!persistent) subToastTimer = setTimeout(() => { subToast.hidden = true; }, 1600);
+}
+
+async function loadSubtitleIndex() {
+  const retry = indexFailed;
+  indexFailed = false;
+  subToast.hidden = true;
+  updateCcButton();
+  try {
+    const response = await fetch('/data/subtitles.json?v=' + SUB_RELEASE, { cache: retry ? 'reload' : 'default' });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const index = await response.json();
+    if (!index || typeof index !== 'object' || Array.isArray(index)) throw new Error('Invalid subtitle index');
+    const episodes = Object.hasOwn(index, show.id) ? index[show.id] : {};
+    if (!episodes || typeof episodes !== 'object' || Array.isArray(episodes) ||
+        Object.values(episodes).some(langs => !Array.isArray(langs) || langs.some(lang => !Object.hasOwn(SUB_LABEL, lang)))) {
+      throw new Error('Invalid episode subtitle languages');
+    }
+    episodeSubs = episodes;
+  } catch (error) {
+    indexFailed = true;
+    console.error('[Subtitles] Could not load the episode index', show.id, error);
   }
-  if (!subSaved && availSubs.length) {
-    /* first visit: subtitles default ON so dialogue translation is visible */
-    subChoice = availSubs.includes('en') ? 'en' : availSubs[0];
-    applySubtitles();
+  applySubtitles();
+}
+
+function clearSubtitleTrack() {
+  if (subTrack) {
+    subTrack.track.mode = 'disabled';
+    subTrack.remove();
+    subTrack = null;
   }
-  updateCcBtn();
+  trackFailed = false;
+  clearTimeout(subToastTimer);
+  subToast.hidden = true;
 }
 
 function applySubtitles() {
-  if (!show) return;
-  video.querySelectorAll('track').forEach(t => t.remove());
-  if (subChoice !== 'off' && availSubs.includes(subChoice)) {
-    const tr = document.createElement('track');
-    tr.kind = 'subtitles';
-    tr.label = SUB_LABEL[subChoice] || subChoice;
-    tr.srclang = subChoice;
-    tr.src = subUrl(subChoice);
-    video.appendChild(tr);
+  const lang = activeMedia && selectedSubtitle();
+  const src = lang ? `subtitles/${show.id}/ep${currentEp}.${lang}.vtt?v=${SUB_RELEASE}` : null;
+  if (src !== (subTrack?.getAttribute('src') || null)) {
+    clearSubtitleTrack();
+    if (src) {
+      const track = document.createElement('track');
+      track.kind = 'subtitles';
+      track.srclang = lang;
+      track.label = SUB_LABEL[lang];
+      track.src = src;
+      track.default = true;
+      const fail = () => {
+        if (subTrack !== track) return;
+        trackFailed = true;
+        console.error('[Subtitles] Could not read cues', track.src);
+        updateCcButton();
+      };
+      track.addEventListener('error', fail);
+      track.addEventListener('load', () => {
+        if (subTrack !== track) return;
+        const cues = track.track.cues;
+        if (!cues?.length) { fail(); return; }
+        for (const cue of Array.from(cues)) {
+          // Keep unpositioned dialogue between the original captions and the controls.
+          if (cue.line !== 'auto' || cue.region || cue.vertical) continue;
+          cue.snapToLines = false;
+          cue.line = 76;
+        }
+      });
+      subTrack = track;
+      video.appendChild(track);
+      track.track.mode = 'showing';
+    }
   }
-  applySubModes();
+  updateCcButton();
 }
 
-function applySubModes() {
-  [...video.textTracks].forEach(t => {
-    t.mode = (subChoice !== 'off' && t.language === subChoice) ? 'showing' : 'disabled';
-  });
-}
-video.addEventListener('loadedmetadata', applySubModes);
+ccBtn.addEventListener('click', () => {
+  if (indexFailed) { loadSubtitleIndex(); return; }
+  if (trackFailed) { clearSubtitleTrack(); applySubtitles(); return; }
+  const options = [null, ...availableSubtitles()];
+  const next = options[(options.indexOf(selectedSubtitle()) + 1) % options.length];
+  subPreference = next || 'off';
+  try { localStorage.setItem('yt_sub_lang', subPreference); } catch (e) { /* storage unavailable */ }
+  applySubtitles();
+  showSubtitleStatus();
+});
 
-function updateCcBtn() {
-  ccBtn.classList.toggle('on', subChoice !== 'off' && availSubs.length > 0);
-  ccBtn.title = subChoice === 'off' ? 'Subtitles off' : `Subtitles: ${SUB_LABEL[subChoice] || subChoice}`;
-}
-
-let subToastTimer = null;
-function toastSub() {
-  subToast.textContent = subChoice === 'off' ? 'CC OFF' : `CC · ${SUB_LABEL[subChoice] || subChoice}`;
-  subToast.hidden = false;
-  clearTimeout(subToastTimer);
-  subToastTimer = setTimeout(() => { subToast.hidden = true; }, 1600);
-}
-
-function cycleSubs() {
-  const opts = ['off', ...availSubs];
-  const i = opts.indexOf(subChoice);
-  subChoice = opts[(i + 1) % opts.length];
-  try { localStorage.setItem('yt_sub_lang', subChoice); } catch (e) { /* private mode */ }
-  let built = false;
-  [...video.textTracks].forEach(t => {
-    const on = subChoice !== 'off' && t.language === subChoice;
-    t.mode = on ? 'showing' : 'disabled';
-    built = built || on;
-  });
-  if (subChoice !== 'off' && !built) applySubtitles(); /* track not appended yet */
-  updateCcBtn();
-  toastSub();
-}
-ccBtn.addEventListener('click', cycleSubs);
-
-/* The media events are the source of truth for both sets of icons. */
+/* The controls reflect the actual media state. */
 function labelControl(element, key) {
   element.setAttribute('aria-label', t(key));
   element.title = t(key);
 }
 function updateControlLabels() {
-  [playBtn, inlinePlayBtn].forEach(btn => labelControl(btn, video.paused ? 'player_play' : 'player_pause'));
-  [prevBtn, document.getElementById('prevEp')].forEach(btn => labelControl(btn, 'prev_ep'));
-  [nextBtn, document.getElementById('nextEp')].forEach(btn => labelControl(btn, 'next_ep'));
+  labelControl(playBtn, video.paused ? 'player_play' : 'player_pause');
+  labelControl(prevBtn, 'prev_ep');
+  labelControl(nextBtn, 'next_ep');
   labelControl(fsBtn, isFullscreen() ? 'exit_fullscreen' : 'enter_fullscreen');
   labelControl(exitFsBtn, 'exit_fullscreen');
 }
 function setPlayingUI(playing) {
-  [playIcon, inlinePlayIcon, discIcon].forEach(icon => icon.setAttribute('d', playing ? PAUSE_PATH : PLAY_PATH));
+  [playIcon, discIcon].forEach(icon => icon.setAttribute('d', playing ? PAUSE_PATH : PLAY_PATH));
   player.classList.toggle('playing-pause', !playing);
   updateControlLabels();
 }
 function togglePlay() {
-  if (!show) return;
+  if (!activeMedia) return;
   if (video.paused) {
     enterFullscreen(); // Call synchronously within the user gesture.
     playVideo();
@@ -289,20 +477,18 @@ function togglePlay() {
   }
 }
 playBtn.addEventListener('click', togglePlay);
-inlinePlayBtn.addEventListener('click', togglePlay);
 tapZone.addEventListener('click', togglePlay);
 video.addEventListener('click', togglePlay);
 video.addEventListener('play', () => {
+  if (!activeMedia) return;
   setPlayingUI(true);
   hideTapToPlay();
   if (playerErrorKey !== 'fullscreen_failed') playerError.hidden = true;
-  if (!trackedPlay) {
-    trackedPlay = true;
-    YTAnalytics.track('play', { show: show.id, ep: currentEp });
-  }
 });
 video.addEventListener('pause', () => setPlayingUI(false));
 video.addEventListener('error', () => {
+  if (!activeMedia) return;
+  stopWatchClock();
   showTapToPlay();
   reportPlayerError('play_failed', video.error);
 });
@@ -324,7 +510,8 @@ let scrubbing = false;
 video.addEventListener('timeupdate', () => {
   if (!scrubbing && video.duration) {
     progress.value = Math.round((video.currentTime / video.duration) * 1000);
-    saveProgress(show.id, currentEp, video.currentTime / video.duration);
+    sampleWatchClock();
+    savePlaybackPosition();
   }
   tCur.textContent = fmt(video.currentTime);
 });
@@ -384,7 +571,8 @@ function syncFullscreen() {
   } else if (!active) {
     inertOutside.forEach(([element, inert]) => { element.inert = inert; });
     inertOutside = [];
-    focusBeforeFullscreen?.focus({ preventScroll: true });
+    const returnControl = focusBeforeFullscreen === tapToPlayBtn && tapToPlayBtn.hidden ? playBtn : focusBeforeFullscreen;
+    returnControl?.focus({ preventScroll: true });
   }
   updateControlLabels();
 }
@@ -493,21 +681,48 @@ tapToPlayBtn.addEventListener('click', () => {
 
 /* ---------- init ---------- */
 async function boot() {
-  show = showById(params.get('id')) || SHOWS[0];
-  currentEp = Math.min(Math.max(parseInt(params.get('ep'), 10) || 1, 1), show.episodes);
+  const requestedId = params.get('id');
+  show = requestedId === null ? SHOWS[0] : showById(requestedId);
+  if (!show) {
+    initLang(() => { document.title = t('show_unavailable') + ' — YT688'; });
+    document.title = t('show_unavailable') + ' — YT688';
+    document.querySelector('.watch-layout').hidden = true;
+    document.getElementById('watchUnavailable').hidden = false;
+    console.error('[Player] No matching show in the published catalog', { requestedId });
+    return;
+  }
+  if (ViewerAccount.needsSessionForPlayback) await ViewerAccount.ready;
+  const explicitEp = Number(params.get('ep'));
+  currentEp = Number.isInteger(explicitEp) && explicitEp > 0
+    ? Math.min(explicitEp, show.episodes)
+    : getResumeEpisode(show) || 1;
+  autoNext.setAttribute('aria-pressed', String(store.get('autonext', true)));
   /* Start on a user click so fullscreen and audible playback share activation. */
   video.muted = false;
   initLang(() => {
+    applySubtitles();
     renderInfo();
     renderEpisodes();
-    document.getElementById('hudEpNum').textContent = hudText();
+    if (playerErrorKey) playerError.textContent = t(playerErrorKey);
     if (window.BizContact) BizContact.remount();
   });
   fillBanner('adSlotWatch', AD_CONFIG.banners.watch);
   renderInfo();
-  probeSubs().then(applySubtitles); /* async: tracks attach once availability is known */
-  loadEp(false);
+  loadSubtitleIndex();
+  renderEpisodes();
+  loadEp(params.get('autoplay') === '1');
+  window.addEventListener('viewer:change', event => {
+    updateFavBtns();
+    if (event.detail.kind !== 'identity') return;
+    // A continuing video must never add the previous viewer's position to the new account.
+    activeMedia = null;
+    video.pause();
+    if (!document.hidden) loadEp(false);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !activeMedia && !player.classList.contains('is-gated')) loadEp(false);
+  });
 }
 
 /* Wait for an admin-published catalog (if any), then render */
-window.CATALOG_READY.then(boot);
+window.CATALOG_READY.then(boot, showCatalogError);

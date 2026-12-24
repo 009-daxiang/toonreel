@@ -49,95 +49,69 @@ const AD_CONFIG = {
   }
 };
 
-/* SMARTLINK popup: retired — rewarded VAST unlock is the live ad format */
+/* SMARTLINK popup: retired. Live format since 2026-12: free-TV ad gate —
+   skippable ad on the session's first playback, then one mandatory ad
+   every 6 playbacks; Smartlink partner page covers mandatory no-fill. */
 
 /* ============================================================
    PREROLL
    ============================================================ */
 
-/* ---------- EPISODE UNLOCK: EP1-3 free; rewarded unlock batches of 10 ---------- */
-const UNLOCK_FREE_EPS = 3;
-const UNLOCK_BATCH = 10;
-const FIRST_UNLOCK_KEY = 'toonreel:first_unlock';
-const unlockKey = (id) => `toonreel:unlocked:${id}`;
-function unlockedThrough(showId) {
-  return parseInt(localStorage.getItem(unlockKey(showId)) || String(UNLOCK_FREE_EPS), 10);
+/* ---------- SESSION AD GATE: free-TV model ----------
+   All episodes play free — ads ride on playback instead of unlocks:
+   · 1st playback of a browsing session → skippable ad (5s skip)
+   · every AD_EVERY_Nth playback afterwards (7th, 13th, …) → mandatory
+     non-skippable ad; if the network returns no fill, continue via the
+     Smartlink partner page so the slot never stalls playback. */
+const AD_EVERY_N = 6;
+const AD_SESSION_KEY = 'yt688:ad_playbacks';
+
+function nextSessionPlayback() {
+  let n = 0;
+  try { n = parseInt(sessionStorage.getItem(AD_SESSION_KEY) || '0', 10) || 0; } catch (e) { /* storage unavailable */ }
+  n += 1;
+  try { sessionStorage.setItem(AD_SESSION_KEY, String(n)); } catch (e) { /* private mode */ }
+  return n;
 }
-function firstUnlockUsed() {
-  return localStorage.getItem(FIRST_UNLOCK_KEY) === '1';
+
+/* Runs before each episode playback; resolves once the ad slot is done. */
+async function playbackAdGate(signal) {
+  const n = nextSessionPlayback();
+  const mandatory = n > 1 && (n - 1) % AD_EVERY_N === 0;
+  if (!mandatory && n !== 1) return;
+  const adShown = await vastPreroll(signal, { skippable: !mandatory });
+  if (signal.aborted) return;
+  if (!adShown && mandatory) await smartlinkContinue(signal);
 }
-function markFirstUnlock() {
-  localStorage.setItem(FIRST_UNLOCK_KEY, '1');
-}
-function grantUnlock(showId, throughEp) {
-  localStorage.setItem(unlockKey(showId), String(Math.max(unlockedThrough(showId), throughEp)));
-}
-function episodeAccessible(showId, ep) {
-  return ep <= UNLOCK_FREE_EPS || ep <= unlockedThrough(showId);
-}
-/* Every episode selection owns the gate, ad request and ad player until it is replaced. */
-function episodeGate(show, ep, backEp, signal, onPlay, onBack) {
-  if (episodeAccessible(show.id, ep)) { onPlay(false); return; }
-  const player = document.getElementById('player');
-  const from = unlockedThrough(show.id) + 1;
-  const to = Math.min(show.episodes, ep + UNLOCK_BATCH - 1);
-  const layer = document.createElement('div');
-  layer.className = 'ad-layer ad-unlock';
-  layer.innerHTML = `
-    <div class="unlock-card" role="group" aria-labelledby="unlockTitle">
-      <h3 id="unlockTitle"></h3><p class="unlock-range"></p>
-      <p class="unlock-rules"></p>
-      <button type="button" class="btn btn-primary" id="adUnlockBtn"></button>
-      <button type="button" class="btn btn-ghost" id="adBackBtn"></button>
-    </div>`;
-  const unlock = layer.querySelector('#adUnlockBtn');
-  const back = layer.querySelector('#adBackBtn');
-  function translate() {
-    layer.querySelector('h3').textContent = t('unlock_heading', { n: ep });
-    layer.querySelector('.unlock-range').textContent = t('unlock_range', { from, to });
-    layer.querySelector('.unlock-rules').textContent = t('unlock_rules');
-    unlock.textContent = t(unlock.disabled ? 'unlock_loading' : firstUnlockUsed() ? 'unlock_ad' : 'unlock_first');
-    back.textContent = t('unlock_back', { n: backEp });
-  }
-  translate();
-  document.addEventListener('yt688:langchange', translate, { signal });
-  player.appendChild(layer);
-  signal.addEventListener('abort', () => layer.remove(), { once: true });
-  back.addEventListener('click', onBack);
-  unlock.addEventListener('click', async () => {
-    if (unlock.disabled) return;
-    unlock.disabled = true;
-    translate();
-    if (firstUnlockUsed() && AD_CONFIG.preroll.vastTagUrl) {
-      const adShown = await vastPreroll(signal);
-      if (signal.aborted) return;
-      if (!adShown) {
-        /* HilltopAds 无填充 → Adsterra Smartlink 兜底：打开合作站点一次即算完成解锁 */
-        unlock.outerHTML = `<a id="adUnlockBtn" href="${SMARTLINK}" target="_blank" rel="noopener" ` +
-          `style="display:block;text-align:center;padding:14px 16px;border:none;border-radius:12px;` +
-          `background:linear-gradient(90deg,#16a34a,#8b5cf6);color:#fff;font-size:16px;font-weight:700;` +
-          `text-decoration:none">打开合作站点完成解锁 · Open partner page</a>`;
-        const link = layer.querySelector('#adUnlockBtn');
-        link.addEventListener('click', () => {
-          window.YTVisitorAnalytics?.track?.('smartlink_open');
-          grantUnlock(show.id, to);
-          markFirstUnlock();
-          layer.remove();
-          onPlay(true);
-        });
-        return;
-      }
-    }
-    if (signal.aborted) return;
-    grantUnlock(show.id, to);
-    markFirstUnlock();
-    layer.remove();
-    onPlay(true);
+
+/* Mandatory slot with no fill → partner-page click continues playback. */
+function smartlinkContinue(signal) {
+  return new Promise(resolve => {
+    const player = document.getElementById('player');
+    if (!player || signal.aborted) { resolve(); return; }
+    const layer = document.createElement('div');
+    layer.className = 'ad-layer ad-unlock';
+    layer.innerHTML = `<a id="adUnlockBtn" href="${SMARTLINK}" target="_blank" rel="noopener" ` +
+      `style="display:block;text-align:center;padding:14px 16px;border:none;border-radius:12px;` +
+      `background:linear-gradient(90deg,#16a34a,#8b5cf6);color:#fff;font-size:16px;font-weight:700;` +
+      `text-decoration:none">打开合作站点以继续观看 · Open partner page to continue</a>`;
+    const done = () => {
+      signal.removeEventListener('abort', done);
+      layer.remove();
+      resolve();
+    };
+    layer.querySelector('#adUnlockBtn').addEventListener('click', () => {
+      window.YTVisitorAnalytics?.track?.('smartlink_open');
+      done();
+    });
+    signal.addEventListener('abort', done, { once: true });
+    player.appendChild(layer);
   });
 }
 
-async function vastPreroll(signal) {
+async function vastPreroll(signal, opts = {}) {
   const player = document.getElementById('player');
+  const skippable = opts.skippable !== false;
   let adData;
   try {
     adData = await resolveVastAd(AD_CONFIG.preroll.vastTagUrl, signal);
@@ -158,18 +132,33 @@ async function vastPreroll(signal) {
     layer.innerHTML = '<span class="ad-tag"></span><video class="ad-video-el" playsinline></video><button type="button" class="ad-skip" disabled></button>';
     const ad = layer.querySelector('video');
     const skip = layer.querySelector('button');
+    const tagEl = layer.querySelector('.ad-tag');
     let left = AD_CONFIG.preroll.skipAfter;
+    let timer = null;
     function translate() {
-      layer.querySelector('.ad-tag').textContent = t('ad_label');
+      tagEl.textContent = t('ad_label');
       skip.textContent = left > 0 ? t('ad_skip_in', { n: left }) : t('ad_skip_now');
     }
-    translate();
-    const timer = setInterval(() => {
-      left -= 1;
-      skip.disabled = left > 0;
+    if (skippable) {
       translate();
-      if (left <= 0) clearInterval(timer);
-    }, 1000);
+      timer = setInterval(() => {
+        left -= 1;
+        skip.disabled = left > 0;
+        translate();
+        if (left <= 0) clearInterval(timer);
+      }, 1000);
+    } else {
+      /* mandatory slot: no skip, show remaining seconds instead */
+      skip.hidden = true;
+      const showRemain = () => {
+        tagEl.textContent = Number.isFinite(ad.duration) && ad.duration > 0
+          ? `${t('ad_label')} · ${Math.max(0, Math.ceil(ad.duration - ad.currentTime))}s`
+          : t('ad_label');
+      };
+      ad.addEventListener('loadedmetadata', showRemain);
+      ad.addEventListener('timeupdate', showRemain);
+      showRemain();
+    }
     let finished = false;
     let played = false;
     let reported = false;
@@ -192,9 +181,16 @@ async function vastPreroll(signal) {
       layer.remove();
       resolve(played);
     }
-    document.addEventListener('yt688:langchange', translate);
+    if (skippable) document.addEventListener('yt688:langchange', translate);
     signal.addEventListener('abort', finish, { once: true });
-    ad.addEventListener('ended', () => { if (!finished) window.YTVisitorAnalytics?.track?.('ad_complete'); finish(); }, { once: true });
+    ad.addEventListener('ended', () => {
+      if (!finished) {
+        /* 完整看完才发 complete 上报(跳过不发),提高平台质量评分 */
+        if (played) adData.completeUrls.forEach(fireVastBeacon);
+        window.YTVisitorAnalytics?.track?.('ad_complete');
+      }
+      finish();
+    }, { once: true });
     ad.addEventListener('error', () => {
       if (!finished) { fireVastErrors(adData.errorUrls, 503); window.YTVisitorAnalytics?.track?.('ad_error'); }
       if (!finished) console.warn('[Player] Ad media failed; continuing playback.', ad.error);
@@ -237,8 +233,8 @@ async function resolveVastAd(tagUrl, signal, depth = 0) {
   if (!response.ok) throw Error(`Ad tag returned HTTP ${response.status}`);
   const doc = new DOMParser().parseFromString(await response.text(), 'application/xml');
   const urlsOf = (scope, tag) => [...scope.querySelectorAll(tag)].map(n => n.textContent.trim()).filter(Boolean);
-  const startUrlsOf = (scope) => [...scope.querySelectorAll('Tracking')]
-    .filter(n => (n.getAttribute('event') || '').toLowerCase() === 'start')
+  const trackingUrlsOf = (scope, event) => [...scope.querySelectorAll('Tracking')]
+    .filter(n => (n.getAttribute('event') || '').toLowerCase() === event)
     .map(n => n.textContent.trim()).filter(Boolean);
   /* root-level <Error> pixels (outside any Ad/Wrapper) report chain-wide failures */
   const rootErrorUrls = () => [...doc.querySelectorAll('Error')]
@@ -252,12 +248,13 @@ async function resolveVastAd(tagUrl, signal, depth = 0) {
       /* wrapper-level Error pixels cover the whole chain (incl. downstream no-fill) */
       const errorUrls = [...new Set(urlsOf(wrapperNode, 'Error').concat(rootErrorUrls()))];
       if (!inner || !inner.mediaUrl) {
-        return { mediaUrl: null, impressions: [], startUrls: [], clickThrough: null, errorUrls };
+        return { mediaUrl: null, impressions: [], startUrls: [], completeUrls: [], clickThrough: null, errorUrls };
       }
       return {
         mediaUrl: inner.mediaUrl,
         impressions: [...new Set(urlsOf(wrapperNode, 'Impression').concat(inner.impressions))],
-        startUrls: [...new Set(startUrlsOf(wrapperNode).concat(inner.startUrls))],
+        startUrls: [...new Set(trackingUrlsOf(wrapperNode, 'start').concat(inner.startUrls))],
+        completeUrls: [...new Set(trackingUrlsOf(wrapperNode, 'complete').concat(inner.completeUrls))],
         clickThrough: inner.clickThrough,
         errorUrls
       };
@@ -268,7 +265,7 @@ async function resolveVastAd(tagUrl, signal, depth = 0) {
            || files.find(f => (f.getAttribute('delivery') || 'progressive') === 'progressive')
            || files[0];
   if (!best) {
-    return { mediaUrl: null, impressions: [], startUrls: [], clickThrough: null,
+    return { mediaUrl: null, impressions: [], startUrls: [], completeUrls: [], clickThrough: null,
              errorUrls: rootErrorUrls() };
   }
   /* in a pod of several <Ad> nodes, only the ad actually played may report */
@@ -276,7 +273,8 @@ async function resolveVastAd(tagUrl, signal, depth = 0) {
   return {
     mediaUrl: best.textContent.trim(),
     impressions: urlsOf(owner, 'Impression'),
-    startUrls: startUrlsOf(owner),
+    startUrls: trackingUrlsOf(owner, 'start'),
+    completeUrls: trackingUrlsOf(owner, 'complete'),
     clickThrough: owner.querySelector('ClickThrough')?.textContent.trim() || null,
     errorUrls: [...new Set(urlsOf(owner, 'Error').concat(rootErrorUrls()))]
   };
