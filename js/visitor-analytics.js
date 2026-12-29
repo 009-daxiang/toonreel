@@ -1,67 +1,57 @@
-/* GA4 works on GitHub Pages without the optional /api backend.
-   One config command records the initial pageview. GA4 enhanced measurement
-   owns history changes; do not also send manual page_view events. */
-(function () {
-  if (window.YTVisitorAnalytics) return;
-  const config = window.YT_ANALYTICS_CONFIG;
-  const state = { status: 'initializing', message: '' };
-  let enabled = false;
+(() => {
+  "use strict";
+  if (window.YTVisitorAnalytics || location.protocol !== "https:" ||
+      !["yt688.app","www.yt688.app"].includes(location.hostname) ||
+      /\/admin\.html$/.test(location.pathname) || navigator.globalPrivacyControl ||
+      navigator.doNotTrack === "1") return;
 
-  function status(value, message, level = 'info') {
-    state.status = value;
-    state.message = message;
-    console[level]('[visitor-analytics]', { status: value, page: location.pathname, message });
+  const homeViews = new Set(["rank", "genres", "mylist"]);
+  const path = location.pathname.replace(/\/index\.html$/, "/");
+  const home = ["/", "/drama/toonreel/"].includes(path);
+  function currentPage() {
+    const view = location.hash.replace(/^#\/?/, "");
+    return home && homeViews.has(view) ? path + "#/" + view : path;
   }
-
-  function track(event, extra = {}) {
-    if (!enabled) return;
-    const names = { play: 'video_start', complete: 'video_complete', register: 'sign_up', login: 'login' };
-    if (!Object.hasOwn(names, event)) return;
-    // Only known content fields: never forward account details or referral IDs.
-    const parameters = { send_to: config.measurementId };
-    if (typeof extra.show === 'string') parameters.video_title = extra.show;
-    if (Number.isInteger(extra.ep)) parameters.episode_number = extra.ep;
-    window.gtag('event', names[event], parameters);
+  function source() {
+    const utm = new URLSearchParams(location.search).get("utm_source")?.toLowerCase();
+    const channels = {youtube:"youtube.com",telegram:"telegram.org",google:"google.com",facebook:"facebook.com",tiktok:"tiktok.com",instagram:"instagram.com"};
+    if (utm && Object.hasOwn(channels,utm)) return channels[utm];
+    if (!document.referrer) return "direct";
+    const host = new URL(document.referrer).hostname;
+    return ["yt688.app", "www.yt688.app"].includes(host) ? "internal" : host || "unknown";
   }
 
-  window.YTVisitorAnalytics = { state, track };
-  if (!config || typeof config.measurementId !== 'string' || !Array.isArray(config.productionHosts)) {
-    status('error', 'Missing or invalid analytics configuration.', 'error');
-    return;
+  function visitor() {
+    const key = "yt688:statistics-v1";
+    try {
+      const parts = (localStorage.getItem(key) || "").split(".");
+      if (/^[a-f0-9]{32}$/.test(parts[0]) && Number(parts[1]) > Date.now()) return parts[0];
+      const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+      localStorage.setItem(key, id + "." + (Date.now() + 90 * 86400000));
+      return id;
+    } catch (error) {
+      console.warn("[site-statistics] Browser storage unavailable; recording views only.", error.name);
+      return null;
+    }
   }
-  if (!config.measurementId) {
-    status('unconfigured', 'No GA4 Measurement ID: visitor collection has not started.', 'warn');
-    return;
+  const id = visitor();
+  function send(event, channel) {
+    fetch("/_site/event", {method:"POST", credentials:"omit", referrerPolicy:"origin",
+      keepalive:true, headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({event, page:currentPage(), source:channel, visitor:id})})
+      .then(response => { if (!response.ok) throw Error("HTTP " + response.status); })
+      .catch(error => console.warn("[site-statistics] Event delivery failed", error.message));
   }
-  if (!/^G-[A-Z0-9]+$/.test(config.measurementId)) {
-    status('error', 'Invalid GA4 Measurement ID; expected G- followed by uppercase letters or digits.', 'error');
-    return;
-  }
-  if (/\/admin\.html$/.test(location.pathname)) {
-    status('excluded', 'Management pages are excluded from visitor collection.');
-    return;
-  }
-  if (location.protocol !== 'https:' || !config.productionHosts.includes(location.hostname)) {
-    status('excluded', 'Local previews and non-production hosts are excluded from visitor collection.');
-    return;
-  }
-
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = function () { window.dataLayer.push(arguments); };
-  window.gtag('js', new Date());
-  window.gtag('config', config.measurementId, {
-    allow_google_signals: false,
-    allow_ad_personalization_signals: false
+  window.YTVisitorAnalytics = {track(event) {
+    if (["play","complete"].includes(event)) send(event);
+  }};
+  let previous = currentPage();
+  send("view", source());
+  addEventListener("hashchange", () => {
+    const next = currentPage();
+    if (next === previous) return;
+    previous = next;
+    send("view", "internal");
   });
-  enabled = true;
-  const script = document.createElement('script');
-  script.async = true;
-  script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(config.measurementId);
-  script.onload = () => status('loaded', 'GA4 script loaded. Confirm received visits in the GA4 Realtime report.');
-  script.onerror = () => {
-    enabled = false;
-    status('error', 'GA4 script failed to load; check the network or content blocker. Visits may not be recorded.', 'error');
-  };
-  status('loading', 'Loading GA4 visitor collection.');
-  document.head.appendChild(script);
+  addEventListener("pageshow", e => { if (e.persisted) send("view","internal"); });
 })();

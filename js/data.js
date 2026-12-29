@@ -1,144 +1,6 @@
-/* ============================================================
-   ToonReel — show catalog
-   Built-in shows are demo data. If data/catalog.json exists
-   (published from admin.html), it replaces them at startup.
-   Per-show fields understood here:
-     videos:    [url, ...]   one per episode (index 0 = EP1)
-     poster:    image url    (falls back to generated SVG art)
-     epTitles:  [title, ...] per-episode titles (optional)
-   ============================================================ */
+/* Published catalog. Episode URLs and numbering match data/catalog.json. */
+let SHOWS = [];
 
-/* Demo clips (public CC sample videos). Replace with your real
-   vertical episode files, e.g. /videos/lycan-queen/ep01.mp4 */
-const SAMPLE_VIDEOS = [
-  'https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4',
-  'https://test-videos.co.uk/vids/jellyfish/mp4/h264/360/Jellyfish_360_10s_1MB.mp4',
-  'https://test-videos.co.uk/vids/sintel/mp4/h264/360/Sintel_360_10s_1MB.mp4'
-];
-
-/* All episodes are free — the site is ad-supported.
-   Monetization slots live in js/ads.js (AD_CONFIG). */
-
-let SHOWS = [
-  {
-    id: 'lycan-queen',
-    title: "The Lycan Queen's Return",
-    tagline: 'Betrayed as an Omega. Reborn as an Alpha.',
-    genres: ['Fantasy', 'Romance'],
-    desc: 'Sold to a brutal pack by her own father, Selene discovers on her eighteenth birthday that she is the lost Lycan Queen — and every wolf who scorned her is about to kneel.',
-    colors: ['#7b2ff7', '#f107a3'], motif: 'moon', accent: '#ffd166',
-    episodes: 24, rating: 9.6, status: 'Ongoing', badge: 'TRENDING', year: 2026
-  },
-  {
-    id: 'contract-bride',
-    title: "CEO's Contract Bride",
-    tagline: 'One signature. One year. No falling in love.',
-    genres: ['Romance', 'Drama'],
-    desc: 'To save her dying mother, penny-less illustrator Mia signs a one-year marriage contract with cold billionaire CEO Damian Cross. The rule was simple: never fall in love. Rules are made to be broken.',
-    colors: ['#ff416c', '#ff4b2b'], motif: 'rose', accent: '#ffe3ec',
-    episodes: 30, rating: 9.4, status: 'Ongoing', badge: 'HOT', year: 2026
-  },
-  {
-    id: 'sword-immortal',
-    title: 'Sword Immortal Reborn',
-    tagline: 'Five hundred years of cultivation. One chance at revenge.',
-    genres: ['Cultivation', 'Action'],
-    desc: 'The number one sword immortal of the Nine Heavens is ambushed at his ascension. Reborn as a frail mortal teenager, he must climb back to the peak — and this time, no one will stand in his way.',
-    colors: ['#11998e', '#38ef7d'], motif: 'sword', accent: '#eafff3',
-    episodes: 40, rating: 9.7, status: 'Ongoing', badge: 'TOP 10', year: 2026
-  },
-  {
-    id: 'neon-blade',
-    title: 'Neon Blade 2099',
-    tagline: 'In a city of chrome, her memories are the last weapon.',
-    genres: ['Sci-Fi', 'Action'],
-    desc: 'Cyber-runner Kai wakes up with a missing sister, a stolen chip in her spine, and the most dangerous corporation in Neo-Kyoto hunting her through the neon rain.',
-    colors: ['#00c6ff', '#0072ff'], motif: 'city', accent: '#ff2df7',
-    episodes: 18, rating: 9.2, status: 'Ongoing', badge: 'NEW', year: 2026
-  },
-  {
-    id: 'villainess',
-    title: 'The Villainess Turns the Tables',
-    tagline: 'She read the novel. Now she rewrites the ending.',
-    genres: ['Fantasy', 'Romance'],
-    desc: 'An overworked game artist dies and wakes inside her own webcomic — as the villainess executed in chapter one. Armed with every plot twist, she decides the story deserves a better ending.',
-    colors: ['#8e2de2', '#4a00e0'], motif: 'crown', accent: '#ffd166',
-    episodes: 26, rating: 9.5, status: 'Ongoing', badge: 'HOT', year: 2026
-  },
-  {
-    id: 'midnight-fangs',
-    title: 'Midnight Fangs',
-    tagline: 'The hunter fell for the vampire king.',
-    genres: ['Vampire', 'Romance'],
-    desc: 'Vampire hunter Ava infiltrates the Crimson Court to avenge her family. The plan dies the moment the immortal king catches her — and offers her a deal she cannot refuse.',
-    colors: ['#870000', '#190a05'], motif: 'fangs', accent: '#ff3b3b',
-    episodes: 22, rating: 9.1, status: 'Ongoing', badge: '', year: 2026
-  },
-  {
-    id: 'dragon-duke',
-    title: 'Maid to the Dragon Duke',
-    tagline: 'Serve the beast. Survive the castle.',
-    genres: ['Fantasy', 'Romance'],
-    desc: 'Sold into service at a cursed castle, Elara becomes the personal maid of the Dragon Duke — a cursed prince who burns every servant who stays past midnight. She intends to stay forever.',
-    colors: ['#f7971e', '#ffd200'], motif: 'dragon', accent: '#3a2d00',
-    episodes: 28, rating: 9.3, status: 'Completed', badge: '', year: 2025
-  },
-  {
-    id: 'heiress-revenge',
-    title: 'Rebirth: Revenge of the Heiress',
-    tagline: 'They stole everything. She came back for it all.',
-    genres: ['Drama', 'Revenge'],
-    desc: 'Poisoned by her half-sister and cheated fiancé, heiress Aurora Chen opens her eyes three years in the past — with the knowledge to destroy every one of them, move by perfect move.',
-    colors: ['#232526', '#414345'], motif: 'crack', accent: '#e0c3fc',
-    episodes: 35, rating: 9.4, status: 'Ongoing', badge: 'TOP 10', year: 2026
-  },
-  {
-    id: 'beast-tamer',
-    title: 'Myrra the Beast Tamer',
-    tagline: 'Every legend fears her menagerie.',
-    genres: ['Adventure', 'Fantasy'],
-    desc: 'In a world where beast-taming decides empires, the "useless" farm girl Myrra bonds with a creature thought extinct — a god-tier storm dragon that chooses no master but her.',
-    colors: ['#56ab2f', '#a8e063'], motif: 'paw', accent: '#1c3d0d',
-    episodes: 20, rating: 9.0, status: 'Ongoing', badge: 'NEW', year: 2026
-  },
-  {
-    id: 'star-farmer',
-    title: 'Second Life as a Star Farmer',
-    tagline: 'Farming, but make it interstellar.',
-    genres: ['Slice of Life', 'Fantasy'],
-    desc: 'Burnt-out programmer Ren inherits a derelict farm on a frontier moon — and the sentient AI running it. Growing cosmic fruit was supposed to be peaceful. The galaxy had other plans.',
-    colors: ['#36d1dc', '#5b86e5'], motif: 'star', accent: '#fff8c9',
-    episodes: 16, rating: 8.9, status: 'Ongoing', badge: '', year: 2026
-  },
-  {
-    id: 'cupids-algorithm',
-    title: "Cupid's Algorithm",
-    tagline: 'Her match was 99.9% — with the AI she built.',
-    genres: ['Romance', 'Comedy'],
-    desc: 'Dating-app engineer Zoe codes MATCH-AI, the perfect matchmaking engine. Its very first perfect match? Her — with the mysterious co-founder she has never met… and already hates.',
-    colors: ['#ff6a88', '#ff99ac'], motif: 'heart', accent: '#5c0a2e',
-    episodes: 18, rating: 9.2, status: 'Completed', badge: '', year: 2025
-  },
-  {
-    id: 'apex-assistant',
-    title: 'The Apex Assistant',
-    tagline: 'His new assistant is not entirely human.',
-    genres: ['Sci-Fi', 'Romance'],
-    desc: 'CEO Julian Vance hires the perfect assistant: flawless memory, zero sleep, unsettling calm. When PRISM starts disobeying her code to protect him, he learns what "artificial" really means.',
-    colors: ['#0f2027', '#2c5364'], motif: 'circuit', accent: '#00f5d4',
-    episodes: 24, rating: 9.3, status: 'Ongoing', badge: 'NEW', year: 2026
-  }
-];
-
-/* Pseudo lifetime view counts for the ranking page */
-const POPULARITY = {
-  'lycan-queen': 4820000, 'contract-bride': 5310000, 'sword-immortal': 6240000,
-  'neon-blade': 980000, 'villainess': 3960000, 'midnight-fangs': 1470000,
-  'dragon-duke': 2850000, 'heiress-revenge': 3520000, 'beast-tamer': 860000,
-  'star-farmer': 640000, 'cupids-algorithm': 1720000, 'apex-assistant': 1150000
-};
-
-/* poster cache lives early — applyCatalog() below clears it */
 const posterCache = {};
 function posterCacheClear() { for (const k of Object.keys(posterCache)) delete posterCache[k]; }
 
@@ -147,58 +9,23 @@ let GENRES = [];
 function applyCatalog(cat) {
   SHOWS = cat.shows || [];
   SHOWS.forEach(s => {
-    s.popularity = s.popularity ?? POPULARITY[s.id] ?? 0;
     /* fill defaults so shows missing style fields still render */
     if (!Array.isArray(s.genres)) s.genres = [];
     if (!Array.isArray(s.colors) || s.colors.length < 2) s.colors = ['#7b2ff7', '#22d3ee'];
     if (!s.accent) s.accent = '#ffd166';
     if (!s.motif) s.motif = 'star';
-    if (!s.status) s.status = 'Ongoing';
-    if (!s.rating) s.rating = 9.0;
-    if (!s.year) s.year = 2026;
   });
   GENRES = ['All', ...new Set(SHOWS.flatMap(s => s.genres))].filter(
     (g, i, a) => g === 'All' || a.indexOf(g) === i
   );
   posterCacheClear();
 }
-/* initial derivation from the built-in demo catalog */
-applyCatalog({ shows: SHOWS });
-
-function formatViews(n) {
-  if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
-  if (n >= 1000) return Math.round(n / 1000) + 'K';
-  return String(n);
+function videoUrlFor(show, episode) {
+  return show.videos?.[episode - 1] || '';
 }
 
-function videoUrlFor(show, ep) {
-  /* Real episode URLs (published via admin) take priority */
-  if (Array.isArray(show.videos) && show.videos[ep - 1]) return show.videos[ep - 1];
-  /* Otherwise rotate demo clips so every episode is playable */
-  const i = (SHOWS.indexOf(show) + ep) % SAMPLE_VIDEOS.length;
-  return SAMPLE_VIDEOS[i];
-}
-
-const DEMO_EP_TITLES = {
-  'lycan-queen': ['The Auction Block', 'The Mark Appears', 'Silver Eyes', 'Kneel', 'The Full Moon Rite'],
-  'contract-bride': ['The Signature', 'Moving In', 'The Ex Arrives', 'Jealousy Is a Choice', 'One Drunken Night'],
-  'sword-immortal': ['Death of an Immortal', 'Rebirth', 'First Breath of Qi', 'The Bully Disciple', 'One Sword'],
-  'neon-blade': ['Ghost Signal', 'Rain and Chrome', 'The Chip', 'Rooftop Run', 'Firewall'],
-  'villainess': ['Chapter One', 'Rewriting Fate', 'The Tea Party Trap', 'Duke in the Rain', 'Villainess Aura'],
-  'midnight-fangs': ['Holy Water', 'The Crimson Court', 'Caught', 'A Deal in Blood', 'The Feast'],
-  'dragon-duke': ['The Cursed Castle', 'Midnight Rule', 'Scale and Ash', 'Warm Blood', 'The Duke Smiles'],
-  'heiress-revenge': ['Poison at Dinner', 'Three Years Back', 'The Ledger', 'First Domino', 'Grandfather\'s Will'],
-  'beast-tamer': ['The Useless Girl', 'Storm Egg', 'Bond', 'The AcademyMocks Her', 'Sky Terror'],
-  'star-farmer': ['Inheritance', 'Hello, M.O.O.N.', 'First Sprout', 'Space Bandits', 'Harvest Festival'],
-  'cupids-algorithm': ['99.9%', 'The Hater', 'Office Collision', 'Blind Date Disaster', 'Source Code of Love'],
-  'apex-assistant': ['Day One', 'She Does Not Sleep', 'Override', 'The Recall Notice', 'Turing Test']
-};
-
-function epTitle(show, ep) {
-  const list = Array.isArray(show.epTitles) && show.epTitles.length
-    ? show.epTitles
-    : (DEMO_EP_TITLES[show.id] || []);
-  return list[ep - 1] || (typeof t === 'function' ? t('ep_n', { n: ep }) : `Episode ${ep}`);
+function epTitle(show, episode) {
+  return show.epTitles?.[episode - 1] || (typeof t === 'function' ? t('ep_n', { n: episode }) : `Episode ${episode}`);
 }
 
 /* ---------- Generated poster art (replace with real artwork) ---------- */
@@ -283,22 +110,44 @@ function escapeXml(s) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-function posterFor(show) {
+function posterFor(show, size) {
+  if (size === 'card' && show.posterCard) return show.posterCard;
+  if (size === 'feature' && show.posterFeature) return show.posterFeature;
   if (show.poster) return show.poster; /* real artwork from admin */
   if (!posterCache[show.id]) posterCache[show.id] = posterSvg(show);
   return posterCache[show.id];
 }
 
-/* ---------- external catalog loading ----------
-   admin.html publishes data/catalog.json (directly via the optional
-   Node server, or as a downloaded file you commit). When present it
-   replaces the built-in demo shows. Pages wait for CATALOG_READY. */
+/* Surface catalogue failures without substituting a different show or movie. */
+function showCatalogError(error) {
+  console.error('[Catalog] Unable to load ' + new URL('data/catalog.json', document.baseURI), error);
+  const language = new URLSearchParams(location.search).get('lang') || navigator.language.toLowerCase();
+  const messages = {
+    zh: ['片库加载失败，请重试。', '重新加载'], zht: ['片庫載入失敗，請重試。', '重新載入'],
+    en: ['The catalog could not be loaded.', 'Try again'], id: ['Katalog gagal dimuat.', 'Coba lagi'],
+    th: ['โหลดคลังซีรีส์ไม่สำเร็จ', 'ลองอีกครั้ง'], vi: ['Không tải được danh mục phim.', 'Thử lại'],
+    ms: ['Katalog gagal dimuatkan.', 'Cuba lagi'], fil: ['Hindi na-load ang katalogo.', 'Subukan muli']
+  };
+  const key = /zh-(hant|tw|hk)/i.test(language) ? 'zht' : language.split('-')[0];
+  const [message, retry] = messages[key] || messages.en;
+  const notice = document.createElement('section');
+  notice.className = 'catalog-error';
+  notice.setAttribute('role', 'alert');
+  const heading = document.createElement('p');
+  heading.textContent = message;
+  const button = document.createElement('button');
+  button.className = 'btn btn-primary';
+  button.textContent = retry;
+  button.addEventListener('click', () => location.reload());
+  notice.append(heading, button);
+  document.querySelector('.nav').after(notice);
+  document.querySelectorAll('main').forEach(main => { main.hidden = true; });
+}
+
 window.CATALOG_READY = (async () => {
-  try {
-    const res = await fetch('data/catalog.json', { cache: 'no-store' });
-    if (res.ok) {
-      const cat = await res.json();
-      if (cat && Array.isArray(cat.shows) && cat.shows.length) applyCatalog(cat);
-    }
-  } catch { /* static hosting without a catalog — keep demo data */ }
+  const response = await fetch('data/catalog.json?v=20261124c1', { cache: 'no-store' });
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  const catalog = await response.json();
+  if (!Array.isArray(catalog.shows) || !catalog.shows.length) throw new Error('Missing or empty shows list');
+  applyCatalog(catalog);
 })();

@@ -5,9 +5,7 @@
      Facebook / X + copy link. Uses native share sheet when
      available (mobile).
    • Referral links: every shared link carries ?ref=<visitorId>.
-     New visitors land with the ref stored, and it is attached
-     to their registration so the admin dashboard can count
-     invited sign-ups.
+     Shared links keep their existing referral parameter.
    ============================================================ */
 
 (function () {
@@ -23,12 +21,10 @@
   }
 
   function siteUrl(path = '') {
-    return location.origin + location.pathname.replace(/[^/]*$/, '') + path
-      + (path.includes('?') ? '&' : '?') + 'ref=' + visitorId();
-  }
-
-  function currentLang() {
-    return typeof currentLang !== 'undefined' ? currentLang : 'en';
+    const url = new URL(path || './', location.href);
+    url.searchParams.set('lang', currentLang);
+    url.searchParams.set('ref', visitorId());
+    return url.href;
   }
 
   function shareText(showTitle) {
@@ -52,7 +48,7 @@
   /* openShare({ title: '剧名', showId: 'id' }) — omit both to share the site */
   function openShare(opts) {
     opts = opts || {};
-    const path = opts.showId ? `watch.html?id=${opts.showId}&ep=1` : '';
+    const path = opts.showId ? `watch.html?id=${encodeURIComponent(opts.showId)}&ep=${opts.episode || 1}` : '';
     const url = siteUrl(path);
     const text = shareText(opts.title);
     let back = document.getElementById('shareModal');
@@ -81,6 +77,7 @@
         <button class="btn btn-text" id="shareClose" style="justify-content:center" data-i18n="maybe_later">Maybe later</button>
         <p class="demo-note"><span data-i18n="referral_h">Your invite link</span> · ref:${visitorId()}</p>
       </div>`;
+    back.querySelectorAll('[data-i18n]').forEach(node => { node.textContent = t(node.dataset.i18n); });
     back.classList.add('open');
 
     back.querySelector('#shareCopy').addEventListener('click', (e) => {
@@ -107,20 +104,8 @@
 
   function getRef() { return localStorage.getItem('toonreel:ref') || ''; }
 
-  /* expose registration referral to the account modal (analytics.js) */
+  /* Public sharing helpers. */
   window.YTShare = { openShare, visitorId, getRef };
-
-  /* patch: attach ref to register payloads sent by analytics.js */
-  const _origFetch = window.fetch;
-  window.fetch = function (input, init) {
-    try {
-      if (typeof input === 'string' && input === '/api/register' && init && init.body) {
-        const b = JSON.parse(init.body);
-        if (!b.ref) { b.ref = getRef(); init.body = JSON.stringify(b); }
-      }
-    } catch {}
-    return _origFetch.apply(this, arguments);
-  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
@@ -139,7 +124,8 @@
       btn.addEventListener('click', () => {
         openShare({
           title: btn.dataset.shareTitle || '',
-          showId: btn.dataset.shareId || ''
+          showId: btn.dataset.shareId || '',
+          episode: Number(btn.dataset.shareEpisode) || 1
         });
       });
     });

@@ -8,7 +8,7 @@
 (function () {
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js').catch(error => {
+      navigator.serviceWorker.register('sw.js?v=20261126cc2', { updateViaCache: 'none' }).catch(error => {
         console.error('[PWA] Service worker registration failed:', error);
       });
     });
@@ -16,9 +16,11 @@
 
   window.PWA = {
     installEvent: null,
+    markEngaged() { sessionStorage.setItem('yt688:engaged', '1'); },
     async promptInstall() {
       const ev = this.installEvent;
-      if (!ev) { location.href = 'download.html'; return; }
+      if (!ev) { location.href = 'download.html?lang=' + encodeURIComponent(currentLang); return; }
+      this.installEvent = null;
       ev.prompt();
       const { outcome } = await ev.userChoice;
       if (outcome === 'accepted') hideBanner();
@@ -38,9 +40,10 @@
 
   /* ---------- smart banner ---------- */
   function showBanner() {
-    if (isStandalone()) return;
-    if (localStorage.getItem('toonreel:banner') === 'dismissed') return;
-    if (location.pathname.endsWith('download.html')) return;
+    if (isStandalone() || document.body.classList.contains('watch-page') ||
+        location.pathname.endsWith('download.html') || document.querySelector('.app-banner')) return;
+    if (sessionStorage.getItem('yt688:engaged') !== '1' ||
+        localStorage.getItem('toonreel:banner') === 'dismissed') return;
 
     const el = document.createElement('div');
     el.className = 'app-banner';
@@ -65,12 +68,12 @@
     });
   }
   function hideBanner() {
-    document.querySelector('.app-banner')?.classList.remove('show');
+    document.querySelector('.app-banner')?.remove();
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => setTimeout(showBanner, 2500));
-  } else {
-    setTimeout(showBanner, 2500);
-  }
+  window.addEventListener('pageshow', showBanner);
+  document.addEventListener('yt688:langchange', () => {
+    hideBanner();
+    showBanner();
+  });
 })();

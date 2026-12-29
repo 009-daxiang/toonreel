@@ -9,10 +9,9 @@
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#8b5cf6" />
-  <script src="js/geo-block.js"></script>
-  <link rel="stylesheet" href="css/style.css?v=20261111b" />
-  <script src="js/analytics-config.js" defer></script>
-  <script src="js/visitor-analytics.js" defer></script>
+  <script src="js/geo-block.js?v=20261124ux3"></script>
+  <link rel="stylesheet" href="css/style.css?v=20261124nav1" />
+  <link rel="stylesheet" href="css/player-layout.css?v=20261126cc2" />
   <link rel="alternate" hreflang="en" href="https://yt688.app/watch.html?lang=en" />
   <link rel="alternate" hreflang="zh" href="https://yt688.app/watch.html?lang=zh" />
   <link rel="alternate" hreflang="zht" href="https://yt688.app/watch.html?lang=zht" />
@@ -22,36 +21,68 @@
   <link rel="alternate" hreflang="ms" href="https://yt688.app/watch.html?lang=ms" />
   <link rel="alternate" hreflang="fil" href="https://yt688.app/watch.html?lang=fil" />
   <link rel="alternate" hreflang="x-default" href="https://yt688.app/watch.html" />
+  <script src="/js/site-analytics-v1.js" defer></script>
+  <style>
+    .unlock-card { box-sizing:border-box; width:calc(100% - 24px); max-width:25rem; max-height:100%; overflow:auto; text-align:center; background:#161628; color:#fff; padding:1.25rem; border-radius:1rem; }
+    .unlock-card h3 { margin:0 0 .5rem; }
+    .unlock-card p { margin:.5rem 0; line-height:1.45; }
+    .unlock-rules { font-size:.875rem; color:#d0cede; }
+    .unlock-card .btn { display:flex; align-items:center; justify-content:center; width:100%; min-height:44px; margin-top:.75rem; padding:.6rem .9rem; border-radius:.65rem; font-weight:650; }
+    .unlock-card .btn-primary { background:#ce1933; color:#fff; }
+    .unlock-card .btn-ghost { background:transparent; border:1px solid #68677a; color:#fff; }
+    .unlock-card button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+    .player.is-gated .player-hud .bottom, .player.is-gated .center-flash { visibility:hidden; }
+    .watch-page .ep-item .et .sub { display:block; }
+    .watch-unavailable { max-width:34rem; margin:4rem auto; text-align:center; padding:1.25rem; }
+    .watch-unavailable h1 { margin:0 0 1rem; font-size:1.4rem; }
+    #show-details { scroll-margin-top:5rem; }
+  </style>
 </head>
 <body class="watch-page">
 
   <header class="nav">
-    <a class="logo" href="index.html" aria-label="YT688 home">
+    <a class="logo" href="index.html" aria-label="YT688 home" data-i18n-aria="nav_home">
       <span class="mark">▶</span>
       <span class="wordmark">YT<span class="grad">688</span></span>
     </a>
     <nav class="nav-links" aria-label="Primary">
-      <a href="index.html" data-i18n="nav_home">Home</a>
-      <a href="index.html#browse" class="active" data-i18n="nav_genres">Browse</a>
+      <a href="index.html#/genres" data-i18n="nav_genres">Browse</a>
     </nav>
-        <button class="theme-toggle" aria-label="Theme">
+        <button class="theme-toggle" aria-label="Theme" data-i18n-aria="theme_label">
     </button>
     <div class="nav-spacer"></div>
-    <a class="getapp-btn" href="download.html" aria-label="Get the app">
+    <a class="getapp-btn" href="download.html" aria-label="Get the app" data-i18n-aria="getapp">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
       <span data-i18n="getapp">Get the App</span>
     </a>
     <div class="lang-wrap">
-      <button class="lang-btn" id="langBtn" aria-haspopup="true" aria-label="Language">
+      <button class="lang-btn" id="langBtn" aria-haspopup="true" aria-label="Language" data-i18n-aria="language_label">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 2.6 4 5.6 4 9s-1.2 6.4-4 9c-2.8-2.6-4-5.6-4-9s1.2-6.4 4-9z"/></svg>
         <span id="langCode">EN</span>
       </button>
       <div class="lang-menu" id="langMenu"></div>
     </div>
-    <div class="avatar" title="Guest">G</div>
   </header>
+  <div class="series-page-actions">
+    <a class="btn btn-ghost" data-viewer-home href="index.html"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m10 5-7 7 7 7m-7-7h18"/></svg><span data-i18n="viewer_back_home">Back to home</span></a>
+    <a class="btn btn-ghost" data-viewer-entry href="index.html#/mylist"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.3"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span data-viewer-entry-label>Log in</span></a>
+  </div>
 
-  <div class="watch-layout">
+  <main class="watch-unavailable" id="watchUnavailable" hidden>
+    <h1 data-i18n="show_unavailable">This series could not be found.</h1>
+  </main>
+  <main class="watch-layout">
+    <div class="watch-heading">
+      <div class="watch-heading-copy">
+        <h1 id="showTitle">Watch</h1>
+        <p id="watchEpisodeTitle" aria-live="polite"></p>
+      </div>
+      <label class="watch-episode-select">
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span id="watchPickLabel" data-i18n="watch_pick_episode">Choose episode</span>
+        <select id="episodeSelect" aria-labelledby="watchPickLabel" disabled></select>
+      </label>
+    </div>
     <!-- ============ PLAYER COLUMN ============ -->
     <div class="player-col">
       <div class="player" id="player">
@@ -100,11 +131,6 @@
         </div>
       </div>
 
-      <div class="ep-nav-btns">
-        <button class="btn btn-ghost" id="prevEp" aria-label="Previous episode"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M18 5 9 12l9 7V5zM5 5h2.5v14H5z"/></svg></button>
-        <button class="btn btn-primary" id="inlinePlayBtn" aria-label="Play"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path id="inlinePlayIcon" d="M8 5l12 7-12 7z"/></svg></button>
-        <button class="btn btn-ghost" id="nextEp" aria-label="Next episode"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5l9 7-9 7V5zm11 0h2.5v14H17z"/></svg></button>
-      </div>
       <button class="autoplay-option" id="autoNext" type="button" aria-pressed="true">
         <span data-i18n="auto_next">Autoplay next episode</span>
         <span class="autoplay-switch" aria-hidden="true"></span>
@@ -112,9 +138,8 @@
     </div>
 
     <!-- ============ INFO COLUMN ============ -->
-    <div class="info-col">
+    <div class="info-col" id="show-details">
       <div class="badge-line" id="badges"></div>
-      <h1 id="showTitle"></h1>
       <p class="tagline" id="showTagline"></p>
       <div class="stats" id="showStats"></div>
       <p class="desc" id="showDesc"></p>
@@ -143,19 +168,20 @@
         <span>💬 <span data-i18n="biz_line">LINE</span> <span class="biz-mini" data-biz-slot="line"></span></span>
       </div>
     </div>
-  </div>
+  </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/data.js?v=20261111a"></script>
-  <script src="js/store.js?v=20261111a"></script>
-  <script src="js/i18n.js?v=20261111a"></script>
-  <script src="js/ads.js?v=20261122b"></script>
-  <script src="js/pwa.js?v=20261111a"></script>
-  <script src="js/contact.js?v=20261111a"></script>
-  <script src="js/theme.js?v=20261111a"></script>
-  <script src="js/analytics.js?v=20261111a"></script>
-  <script src="js/share.js?v=20261111a"></script>
-  <script src="js/watch.js?v=20261122b"></script>
+  <script src="js/data.js?v=20261124c1"></script>
+  <script src="js/store.js?v=20261124ac1"></script>
+  <script src="js/i18n.js?v=20261229binge1"></script>
+  <script src="js/unlock-copy.js?v=20261220ux4"></script>
+  <script src="js/ads.js?v=20261224tv1"></script>
+  <script src="js/pwa.js?v=20261126cc2"></script>
+  <script src="js/contact.js?v=20261124ux3"></script>
+  <script src="js/theme.js?v=20261124ux3"></script>
+  <script src="js/analytics.js?v=20261124nav1"></script>
+  <script src="js/share.js?v=20261124ac1"></script>
+  <script src="js/watch.js?v=20261229binge1"></script>
 </body>
 </html>

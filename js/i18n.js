@@ -97,6 +97,9 @@ const I18N = {
     share_copy: 'Copy link', share_native: 'More ways to share', share_nav: 'Share',
     tap_play: 'Tap to play',
     auto_next: "Autoplay next episode",
+    next_show: "Up next",
+    next_show_play: "Play in {n}s",
+    cancel: "Cancel",
     player_play: "Play",
     player_pause: "Pause",
     enter_fullscreen: "Enter fullscreen",
@@ -204,6 +207,9 @@ const I18N = {
     share_copy: '复制链接', share_native: '更多分享方式', share_nav: '分享',
     tap_play: '点击播放',
     auto_next: "自动播放下一集",
+    next_show: "即将播放下一部",
+    next_show_play: "{n} 秒后自动播放",
+    cancel: "取消",
     player_play: "播放",
     player_pause: "暂停",
     enter_fullscreen: "进入全屏",
@@ -311,6 +317,9 @@ const I18N = {
     share_copy: '複製連結', share_native: '更多分享方式', share_nav: '分享',
     tap_play: '點擊播放',
     auto_next: "自動播放下一集",
+    next_show: "即將播放下一部",
+    next_show_play: "{n} 秒後自動播放",
+    cancel: "取消",
     player_play: "播放",
     player_pause: "暫停",
     enter_fullscreen: "進入全螢幕",
@@ -418,6 +427,9 @@ const I18N = {
     share_copy: 'Salin tautan', share_native: 'Cara berbagi lainnya', share_nav: 'Bagikan',
     tap_play: 'Ketuk untuk play',
     auto_next: "Putar episode berikutnya otomatis",
+    next_show: "Berikutnya",
+    next_show_play: "Putar dalam {n} dtk",
+    cancel: "Batal",
     player_play: "Putar",
     player_pause: "Jeda",
     enter_fullscreen: "Layar penuh",
@@ -525,6 +537,9 @@ const I18N = {
     share_copy: 'คัดลอกลิงก์', share_native: 'วิธีแชร์เพิ่มเติม', share_nav: 'แชร์',
     tap_play: 'แตะเพื่อเล่น',
     auto_next: "เล่นตอนถัดไปอัตโนมัติ",
+    next_show: "ถัดไป",
+    next_show_play: "เล่นในอีก {n} วินาที",
+    cancel: "ยกเลิก",
     player_play: "เล่น",
     player_pause: "หยุดชั่วคราว",
     enter_fullscreen: "เต็มหน้าจอ",
@@ -632,6 +647,9 @@ const I18N = {
     share_copy: 'Sao chép liên kết', share_native: 'Cách chia sẻ khác', share_nav: 'Chia sẻ',
     tap_play: 'Chạm để phát',
     auto_next: "Tự động phát tập tiếp theo",
+    next_show: "Xem tiếp",
+    next_show_play: "Phát sau {n}s",
+    cancel: "Hủy",
     player_play: "Phát",
     player_pause: "Tạm dừng",
     enter_fullscreen: "Toàn màn hình",
@@ -739,6 +757,9 @@ const I18N = {
     share_copy: 'Salin pautan', share_native: 'Cara kongsi lain', share_nav: 'Kongsi',
     tap_play: 'Ketuk untuk main',
     auto_next: "Main episod seterusnya secara automatik",
+    next_show: "Seterusnya",
+    next_show_play: "Main dalam {n} saat",
+    cancel: "Batal",
     player_play: "Main",
     player_pause: "Jeda",
     enter_fullscreen: "Skrin penuh",
@@ -846,6 +867,9 @@ const I18N = {
     share_copy: 'Kopyahin ang link', share_native: 'Iba pang paraan mag-share', share_nav: 'I-share',
     tap_play: 'Pindutin para mag-play',
     auto_next: "Awtomatikong i-play ang susunod na episode",
+    next_show: "Susunod",
+    next_show_play: "Awtomatik sa loob ng {n} seg",
+    cancel: "Kanselahin",
     player_play: "I-play",
     player_pause: "I-pause",
     enter_fullscreen: "Buong screen",
@@ -875,6 +899,226 @@ const I18N = {
   }
 };
 
+const VIEWER_TEXT = {
+  "en": {
+    "viewer_back_home": "Back to home",
+    "viewer_center": "Account center",
+    "viewer_library": "My library",
+    "viewer_favorites": "Favorites",
+    "viewer_history": "Watch history",
+    "viewer_empty_history": "The series you watch will appear here.",
+    "viewer_finished": "Finished",
+    "viewer_account": "My account",
+    "viewer_sync_note": "Keep your history and favorites across devices.",
+    "viewer_name": "Username",
+    "viewer_password": "Password",
+    "viewer_confirm": "Confirm password",
+    "viewer_import": "Import this device’s guest history and favorites",
+    "viewer_imported": "History and favorites imported.",
+    "viewer_close": "Close",
+    "viewer_invalid_email": "Enter a valid email address.",
+    "viewer_invalid_name": "Use a username of 1–60 characters.",
+    "viewer_password_length": "Use a password of 8–128 printable characters.",
+    "viewer_mismatch": "Passwords do not match.",
+    "viewer_rate": "Too many attempts. Try again later.",
+    "viewer_expired": "Your session has expired. Log in again.",
+    "viewer_network": "Couldn’t reach the account service. Check your connection and try again.",
+    "viewer_sync_failed": "Couldn’t sync your history or favorites. Please try again.",
+    "viewer_request_failed": "Couldn’t complete this request. Please try again.",
+    "viewer_storage": "Server storage is full. Your changes were not saved."
+  },
+  "zh": {
+    "viewer_back_home": "返回首页",
+    "viewer_center": "用户中心",
+    "viewer_library": "我的",
+    "viewer_favorites": "收藏",
+    "viewer_history": "观看历史",
+    "viewer_empty_history": "看过的剧会出现在这里。",
+    "viewer_finished": "已看完",
+    "viewer_account": "我的账号",
+    "viewer_sync_note": "在不同设备上查看历史和收藏。",
+    "viewer_name": "用户名",
+    "viewer_password": "密码",
+    "viewer_confirm": "确认密码",
+    "viewer_import": "导入本机游客的历史和收藏",
+    "viewer_imported": "已导入历史和收藏。",
+    "viewer_close": "关闭",
+    "viewer_invalid_email": "请输入有效的邮箱地址。",
+    "viewer_invalid_name": "用户名需要 1 至 60 个可显示字符。",
+    "viewer_password_length": "密码需要 8 至 128 个可显示字符。",
+    "viewer_mismatch": "两次输入的密码不一致。",
+    "viewer_rate": "尝试次数过多，请稍后再试。",
+    "viewer_expired": "登录已过期，请重新登录。",
+    "viewer_network": "无法连接账号服务，请检查网络后重试。",
+    "viewer_sync_failed": "历史或收藏同步失败，请再试一次。",
+    "viewer_request_failed": "本次操作失败，请重试。",
+    "viewer_storage": "服务器空间已满，本次更改未保存。"
+  },
+  "zht": {
+    "viewer_back_home": "返回首頁",
+    "viewer_center": "使用者中心",
+    "viewer_library": "我的",
+    "viewer_favorites": "收藏",
+    "viewer_history": "觀看紀錄",
+    "viewer_empty_history": "看過的劇會出現在這裡。",
+    "viewer_finished": "已看完",
+    "viewer_account": "我的帳號",
+    "viewer_sync_note": "在不同裝置上查看紀錄和收藏。",
+    "viewer_name": "使用者名稱",
+    "viewer_password": "密碼",
+    "viewer_confirm": "確認密碼",
+    "viewer_import": "匯入此裝置訪客的紀錄和收藏",
+    "viewer_imported": "已匯入紀錄和收藏。",
+    "viewer_close": "關閉",
+    "viewer_invalid_email": "請輸入有效的電子郵件地址。",
+    "viewer_invalid_name": "使用者名稱需有 1 至 60 個可顯示字元。",
+    "viewer_password_length": "密碼需有 8 至 128 個可顯示字元。",
+    "viewer_mismatch": "兩次輸入的密碼不一致。",
+    "viewer_rate": "嘗試次數過多，請稍後再試。",
+    "viewer_expired": "登入已過期，請重新登入。",
+    "viewer_network": "無法連線到帳號服務，請檢查網路後重試。",
+    "viewer_sync_failed": "紀錄或收藏同步失敗，請再試一次。",
+    "viewer_request_failed": "這次操作失敗，請重試。",
+    "viewer_storage": "伺服器空間已滿，這次變更未儲存。"
+  },
+  "id": {
+    "viewer_back_home": "Kembali ke beranda",
+    "viewer_center": "Pusat akun",
+    "viewer_library": "Koleksi saya",
+    "viewer_favorites": "Favorit",
+    "viewer_history": "Riwayat tontonan",
+    "viewer_empty_history": "Serial yang Anda tonton akan muncul di sini.",
+    "viewer_finished": "Selesai ditonton",
+    "viewer_account": "Akun saya",
+    "viewer_sync_note": "Lihat riwayat dan favorit Anda di perangkat lain.",
+    "viewer_name": "Nama pengguna",
+    "viewer_password": "Kata sandi",
+    "viewer_confirm": "Konfirmasi kata sandi",
+    "viewer_import": "Impor riwayat dan favorit tamu dari perangkat ini",
+    "viewer_imported": "Riwayat dan favorit berhasil diimpor.",
+    "viewer_close": "Tutup",
+    "viewer_invalid_email": "Masukkan alamat email yang valid.",
+    "viewer_invalid_name": "Gunakan nama pengguna sepanjang 1–60 karakter.",
+    "viewer_password_length": "Gunakan kata sandi sepanjang 8–128 karakter yang dapat ditampilkan.",
+    "viewer_mismatch": "Kedua kata sandi tidak sama.",
+    "viewer_rate": "Terlalu banyak percobaan. Coba lagi nanti.",
+    "viewer_expired": "Sesi Anda telah berakhir. Silakan masuk lagi.",
+    "viewer_network": "Layanan akun tidak dapat dihubungi. Periksa koneksi Anda dan coba lagi.",
+    "viewer_sync_failed": "Riwayat atau favorit gagal disinkronkan. Coba lagi.",
+    "viewer_request_failed": "Permintaan gagal diproses. Coba lagi.",
+    "viewer_storage": "Penyimpanan server penuh. Perubahan Anda belum tersimpan."
+  },
+  "th": {
+    "viewer_back_home": "กลับหน้าหลัก",
+    "viewer_center": "ศูนย์บัญชี",
+    "viewer_library": "คลังของฉัน",
+    "viewer_favorites": "รายการโปรด",
+    "viewer_history": "ประวัติการรับชม",
+    "viewer_empty_history": "ซีรีส์ที่คุณดูจะปรากฏที่นี่",
+    "viewer_finished": "ดูจบแล้ว",
+    "viewer_account": "บัญชีของฉัน",
+    "viewer_sync_note": "ดูประวัติและรายการโปรดบนอุปกรณ์อื่นได้",
+    "viewer_name": "ชื่อผู้ใช้",
+    "viewer_password": "รหัสผ่าน",
+    "viewer_confirm": "ยืนยันรหัสผ่าน",
+    "viewer_import": "นำเข้าประวัติและรายการโปรดของผู้เยี่ยมชมบนอุปกรณ์นี้",
+    "viewer_imported": "นำเข้าประวัติและรายการโปรดแล้ว",
+    "viewer_close": "ปิด",
+    "viewer_invalid_email": "กรอกอีเมลให้ถูกต้อง",
+    "viewer_invalid_name": "ใช้ชื่อผู้ใช้ที่มีความยาว 1–60 ตัวอักษร",
+    "viewer_password_length": "ใช้รหัสผ่านที่มีอักขระที่แสดงผลได้ 8–128 ตัว",
+    "viewer_mismatch": "รหัสผ่านทั้งสองช่องไม่ตรงกัน",
+    "viewer_rate": "ลองหลายครั้งเกินไป โปรดลองใหม่ภายหลัง",
+    "viewer_expired": "เซสชันหมดอายุแล้ว โปรดเข้าสู่ระบบอีกครั้ง",
+    "viewer_network": "เชื่อมต่อบริการบัญชีไม่ได้ โปรดตรวจสอบเครือข่ายแล้วลองอีกครั้ง",
+    "viewer_sync_failed": "ซิงค์ประวัติหรือรายการโปรดไม่ได้ โปรดลองอีกครั้ง",
+    "viewer_request_failed": "ทำรายการไม่สำเร็จ โปรดลองอีกครั้ง",
+    "viewer_storage": "พื้นที่จัดเก็บของเซิร์ฟเวอร์เต็ม ยังไม่ได้บันทึกการเปลี่ยนแปลง"
+  },
+  "vi": {
+    "viewer_back_home": "Về trang chủ",
+    "viewer_center": "Trung tâm tài khoản",
+    "viewer_library": "Thư viện của tôi",
+    "viewer_favorites": "Yêu thích",
+    "viewer_history": "Lịch sử xem",
+    "viewer_empty_history": "Phim bạn đã xem sẽ xuất hiện ở đây.",
+    "viewer_finished": "Đã xem xong",
+    "viewer_account": "Tài khoản của tôi",
+    "viewer_sync_note": "Xem lịch sử và mục yêu thích trên các thiết bị của bạn.",
+    "viewer_name": "Tên người dùng",
+    "viewer_password": "Mật khẩu",
+    "viewer_confirm": "Xác nhận mật khẩu",
+    "viewer_import": "Nhập lịch sử và mục yêu thích của khách trên thiết bị này",
+    "viewer_imported": "Đã nhập lịch sử và mục yêu thích.",
+    "viewer_close": "Đóng",
+    "viewer_invalid_email": "Nhập địa chỉ email hợp lệ.",
+    "viewer_invalid_name": "Tên người dùng cần có từ 1 đến 60 ký tự.",
+    "viewer_password_length": "Mật khẩu cần có từ 8 đến 128 ký tự hiển thị được.",
+    "viewer_mismatch": "Hai mật khẩu không khớp.",
+    "viewer_rate": "Bạn đã thử quá nhiều lần. Hãy thử lại sau.",
+    "viewer_expired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+    "viewer_network": "Không thể kết nối đến dịch vụ tài khoản. Hãy kiểm tra kết nối và thử lại.",
+    "viewer_sync_failed": "Không thể đồng bộ lịch sử hoặc mục yêu thích. Vui lòng thử lại.",
+    "viewer_request_failed": "Không thể hoàn tất yêu cầu. Vui lòng thử lại.",
+    "viewer_storage": "Bộ nhớ máy chủ đã đầy. Thay đổi của bạn chưa được lưu."
+  },
+  "ms": {
+    "viewer_back_home": "Kembali ke laman utama",
+    "viewer_center": "Pusat akaun",
+    "viewer_library": "Koleksi saya",
+    "viewer_favorites": "Kegemaran",
+    "viewer_history": "Sejarah tontonan",
+    "viewer_empty_history": "Siri yang anda tonton akan muncul di sini.",
+    "viewer_finished": "Selesai ditonton",
+    "viewer_account": "Akaun saya",
+    "viewer_sync_note": "Lihat sejarah dan kegemaran anda pada peranti lain.",
+    "viewer_name": "Nama pengguna",
+    "viewer_password": "Kata laluan",
+    "viewer_confirm": "Sahkan kata laluan",
+    "viewer_import": "Import sejarah dan kegemaran tetamu daripada peranti ini",
+    "viewer_imported": "Sejarah dan kegemaran telah diimport.",
+    "viewer_close": "Tutup",
+    "viewer_invalid_email": "Masukkan alamat e-mel yang sah.",
+    "viewer_invalid_name": "Gunakan nama pengguna sepanjang 1–60 aksara.",
+    "viewer_password_length": "Gunakan kata laluan sepanjang 8–128 aksara yang boleh dipaparkan.",
+    "viewer_mismatch": "Kedua-dua kata laluan tidak sepadan.",
+    "viewer_rate": "Terlalu banyak percubaan. Cuba lagi kemudian.",
+    "viewer_expired": "Sesi anda telah tamat. Sila log masuk semula.",
+    "viewer_network": "Perkhidmatan akaun tidak dapat dihubungi. Semak sambungan dan cuba lagi.",
+    "viewer_sync_failed": "Sejarah atau kegemaran gagal disegerakkan. Sila cuba lagi.",
+    "viewer_request_failed": "Permintaan gagal diproses. Sila cuba lagi.",
+    "viewer_storage": "Storan pelayan penuh. Perubahan anda belum disimpan."
+  },
+  "fil": {
+    "viewer_back_home": "Bumalik sa home",
+    "viewer_center": "Aking account",
+    "viewer_library": "Aklatan ko",
+    "viewer_favorites": "Mga paborito",
+    "viewer_history": "Kasaysayan ng panonood",
+    "viewer_empty_history": "Lalabas dito ang mga seryeng pinanood mo.",
+    "viewer_finished": "Natapos na",
+    "viewer_account": "Account ko",
+    "viewer_sync_note": "Makikita mo ang iyong history at mga paborito sa iba’t ibang device.",
+    "viewer_name": "Username",
+    "viewer_password": "Password",
+    "viewer_confirm": "Kumpirmahin ang password",
+    "viewer_import": "I-import ang history at mga paborito ng bisita sa device na ito",
+    "viewer_imported": "Na-import ang history at mga paborito.",
+    "viewer_close": "Isara",
+    "viewer_invalid_email": "Maglagay ng wastong email address.",
+    "viewer_invalid_name": "Gumamit ng username na may 1–60 character.",
+    "viewer_password_length": "Gumamit ng password na may 8–128 character na maaaring ipakita.",
+    "viewer_mismatch": "Hindi magkapareho ang mga password.",
+    "viewer_rate": "Napakaraming pagtatangka. Subukan ulit mamaya.",
+    "viewer_expired": "Nag-expire ang session mo. Mag-log in ulit.",
+    "viewer_network": "Hindi makakonekta sa serbisyo ng account. Tingnan ang koneksyon at subukan ulit.",
+    "viewer_sync_failed": "Hindi na-sync ang history o mga paborito. Subukan ulit.",
+    "viewer_request_failed": "Hindi natuloy ang kahilingan. Subukan ulit.",
+    "viewer_storage": "Puno ang storage ng server. Hindi nai-save ang iyong mga pagbabago."
+  }
+};
+for (const [lang, strings] of Object.entries(VIEWER_TEXT)) Object.assign(I18N[lang], strings);
+
 /* Genre names per language (keys mirror the genre strings used in SHOWS) */
 const GENRE_I18N = {
   en: {},
@@ -887,7 +1131,551 @@ const GENRE_I18N = {
   fil: { Romance: 'Romansa', Fantasy: 'Pantasya', Cultivation: 'Cultivation', Action: 'Aksyon', 'Sci-Fi': 'Sci-Fi', Drama: 'Drama', Vampire: 'Bampira', Revenge: 'Paghihiganti', Adventure: 'Abentura', 'Slice of Life': 'Pang-araw-araw', Comedy: 'Komedya' }
 };
 
+const HOME_COPY = {
+  en: {
+    "watch_pick_episode": "Choose episode",
+    "discovery_reversals": "A different life",
+    "discovery_survival": "Surviving the apocalypse",
+    "discovery_family": "Family stories",
+    "editor_picks": "Editor's picks",
+    "high_rated": "Highest rated",
+    "shortest_series": "Shortest series",
+    "completed_series": "Completed series",
+    "nav_collections": "Collections",
+    "episode_number": "Episode {n}",
+    "resume_now": "Continue watching",
+    "series_details": "Series details",
+    "feature_section": "Featured series",
+    "choose_feature": "Choose a featured series",
+    "search_label": "Search series",
+    "language_label": "Language",
+    "theme_label": "Change theme",
+    "f_contact": "Contact",
+    "home_intro": "AI short dramas. Watch an episode or find your next series.",
+    "watch_episode": "Watch episode {n}"
+  },
+  zh: {
+    "watch_pick_episode": "选集",
+    "discovery_reversals": "换一种人生",
+    "discovery_survival": "末日求生",
+    "discovery_family": "一家人的故事",
+    "editor_picks": "编辑精选",
+    "high_rated": "高分剧集",
+    "shortest_series": "从短篇看起",
+    "completed_series": "已完结剧集",
+    "nav_collections": "选剧榜",
+    "episode_number": "第 {n} 集",
+    "resume_now": "继续观看",
+    "series_details": "剧情详情",
+    "feature_section": "精选剧集",
+    "choose_feature": "切换推荐剧集",
+    "search_label": "搜索短剧",
+    "language_label": "语言",
+    "theme_label": "切换主题",
+    "f_contact": "联系我们",
+    "home_intro": "看一集 AI 短剧，发现下一部想追的故事。",
+    "watch_episode": "看第 {n} 集"
+  },
+  zht: {
+    "watch_pick_episode": "選集",
+    "discovery_reversals": "換一種人生",
+    "discovery_survival": "末日求生",
+    "discovery_family": "一家人的故事",
+    "editor_picks": "編輯精選",
+    "high_rated": "高分劇集",
+    "shortest_series": "從短篇看起",
+    "completed_series": "已完結劇集",
+    "nav_collections": "選劇榜",
+    "episode_number": "第 {n} 集",
+    "resume_now": "繼續觀看",
+    "series_details": "劇情詳情",
+    "feature_section": "精選劇集",
+    "choose_feature": "切換推薦劇集",
+    "search_label": "搜尋短劇",
+    "language_label": "語言",
+    "theme_label": "切換主題",
+    "f_contact": "聯絡我們",
+    "home_intro": "看一集 AI 短劇，發現下一部想追的故事。",
+    "watch_episode": "看第 {n} 集"
+  },
+  id: {
+    "watch_pick_episode": "Pilih episode",
+    "discovery_reversals": "Hidup yang berbeda",
+    "discovery_survival": "Bertahan di akhir dunia",
+    "discovery_family": "Kisah keluarga",
+    "editor_picks": "Pilihan editor",
+    "high_rated": "Rating tertinggi",
+    "shortest_series": "Serial terpendek",
+    "completed_series": "Serial tamat",
+    "nav_collections": "Koleksi",
+    "episode_number": "Episode {n}",
+    "resume_now": "Lanjutkan menonton",
+    "series_details": "Detail cerita",
+    "feature_section": "Serial pilihan",
+    "choose_feature": "Pilih serial unggulan",
+    "search_label": "Cari drama",
+    "language_label": "Bahasa",
+    "theme_label": "Ubah tema",
+    "f_contact": "Hubungi kami",
+    "home_intro": "Drama pendek AI. Tonton satu episode atau temukan serial berikutnya.",
+    "watch_episode": "Tonton episode {n}"
+  },
+  th: {
+    "watch_pick_episode": "เลือกตอน",
+    "discovery_reversals": "เมื่อชีวิตพลิกผัน",
+    "discovery_survival": "เอาชีวิตรอดในวันสิ้นโลก",
+    "discovery_family": "เรื่องราวของครอบครัว",
+    "editor_picks": "บรรณาธิการแนะนำ",
+    "high_rated": "คะแนนสูงสุด",
+    "shortest_series": "ซีรีส์ตอนน้อย",
+    "completed_series": "ซีรีส์จบแล้ว",
+    "nav_collections": "รวมซีรีส์",
+    "episode_number": "ตอนที่ {n}",
+    "resume_now": "ดูต่อ",
+    "series_details": "เรื่องย่อ",
+    "feature_section": "ซีรีส์แนะนำ",
+    "choose_feature": "เลือกซีรีส์แนะนำ",
+    "search_label": "ค้นหาซีรีส์",
+    "language_label": "ภาษา",
+    "theme_label": "เปลี่ยนธีม",
+    "f_contact": "ติดต่อเรา",
+    "home_intro": "ซีรีส์สั้น AI ดูหนึ่งตอนแล้วค้นพบเรื่องใหม่ที่อยากติดตาม",
+    "watch_episode": "ดูตอนที่ {n}"
+  },
+  vi: {
+    "watch_pick_episode": "Chọn tập",
+    "discovery_reversals": "Khi cuộc đời rẽ lối",
+    "discovery_survival": "Sinh tồn thời tận thế",
+    "discovery_family": "Chuyện gia đình",
+    "editor_picks": "Biên tập viên chọn",
+    "high_rated": "Điểm cao nhất",
+    "shortest_series": "Ít tập nhất",
+    "completed_series": "Phim đã hoàn thành",
+    "nav_collections": "Bộ sưu tập",
+    "episode_number": "Tập {n}",
+    "resume_now": "Xem tiếp",
+    "series_details": "Chi tiết phim",
+    "feature_section": "Phim nổi bật",
+    "choose_feature": "Chọn phim nổi bật",
+    "search_label": "Tìm phim",
+    "language_label": "Ngôn ngữ",
+    "theme_label": "Đổi giao diện",
+    "f_contact": "Liên hệ",
+    "home_intro": "Phim ngắn AI. Xem một tập và tìm bộ phim bạn muốn theo dõi tiếp.",
+    "watch_episode": "Xem tập {n}"
+  },
+  ms: {
+    "watch_pick_episode": "Pilih episod",
+    "discovery_reversals": "Hidup yang berbeza",
+    "discovery_survival": "Bertahan di akhir dunia",
+    "discovery_family": "Kisah keluarga",
+    "editor_picks": "Pilihan editor",
+    "high_rated": "Rating tertinggi",
+    "shortest_series": "Siri terpendek",
+    "completed_series": "Siri tamat",
+    "nav_collections": "Koleksi",
+    "episode_number": "Episod {n}",
+    "resume_now": "Teruskan menonton",
+    "series_details": "Butiran cerita",
+    "feature_section": "Siri pilihan",
+    "choose_feature": "Pilih siri pilihan",
+    "search_label": "Cari drama",
+    "language_label": "Bahasa",
+    "theme_label": "Tukar tema",
+    "f_contact": "Hubungi kami",
+    "home_intro": "Drama pendek AI. Tonton satu episod atau temui siri seterusnya.",
+    "watch_episode": "Tonton episod {n}"
+  },
+  fil: {
+    "watch_pick_episode": "Pumili ng episode",
+    "discovery_reversals": "Ibang buhay",
+    "discovery_survival": "Kaligtasan sa katapusan ng mundo",
+    "discovery_family": "Mga kuwento ng pamilya",
+    "editor_picks": "Pinili ng editor",
+    "high_rated": "Pinakamataas ang rating",
+    "shortest_series": "Pinakamaikling serye",
+    "completed_series": "Mga kumpletong serye",
+    "nav_collections": "Mga koleksyon",
+    "episode_number": "Episode {n}",
+    "resume_now": "Ipagpatuloy ang panonood",
+    "series_details": "Detalye ng kuwento",
+    "feature_section": "Tampok na serye",
+    "choose_feature": "Pumili ng tampok na serye",
+    "search_label": "Maghanap ng drama",
+    "language_label": "Wika",
+    "theme_label": "Palitan ang tema",
+    "f_contact": "Makipag-ugnayan",
+    "home_intro": "Maiikling AI drama. Manood ng isang episode o hanapin ang susunod mong serye.",
+    "watch_episode": "Panoorin ang episode {n}"
+  }
+};
+for (const [lang, strings] of Object.entries(HOME_COPY)) Object.assign(I18N[lang], strings);
+
+/* Catalog text for the published Chinese series in both supported scripts. */
+const CHINESE_SHOW_COPY = {
+  u01: {
+    zh: {"title": "东北异事之出马诡堂", "tagline": "爷爷的徒弟守着东北堂口，最不怕的就是闹鬼。", "desc": "跟着爷爷学本事的徒弟守着东北的出马堂口。别人避之不及的鬼怪异事，是他要面对的日常。"},
+    zht: {"title": "東北異事之出馬詭堂", "tagline": "爺爺的徒弟守著東北堂口，最不怕的就是鬧鬼。", "desc": "跟著爺爺學本事的徒弟守著東北的出馬堂口。別人避之不及的鬼怪異事，是他要面對的日常。"}
+  },
+  u02: {
+    zh: {"title": "一身腱子肉，乱世做谋臣", "tagline": "穿到乱世，他偏要靠脑子吃饭。", "desc": "一身肌肉的健身青年穿越古代，给自己选的行当却是谋臣。到了动辄拔刀的乱世，力气和谋略都派上了用场。"},
+    zht: {"title": "一身腱子肉，亂世做謀臣", "tagline": "穿到亂世，他偏要靠腦子吃飯。", "desc": "一身肌肉的健身青年穿越古代，給自己選的行當卻是謀臣。到了動輒拔刀的亂世，力氣和謀略都派上了用場。"}
+  },
+  u03: {
+    zh: {"title": "乌鸦掉进凤凰窝，我成了冥凤小公主", "tagline": "一只乌鸦，成了凤凰一族的小公主。", "desc": "乌鸦误入凤凰窝，被凤凰一族养大。众人眼中的异类，竟带着冥凤的身份。"},
+    zht: {"title": "烏鴉掉進鳳凰窩，我成了冥鳳小公主", "tagline": "一隻烏鴉，成了鳳凰一族的小公主。", "desc": "烏鴉誤入鳳凰窩，被鳳凰一族養大。眾人眼中的異類，竟帶著冥鳳的身份。"}
+  },
+  u04: {
+    zh: {"title": "蚀骨罪", "tagline": "从千金到清洁工，她回来清算旧账。", "desc": "昔日千金落到从头谋生的境地。再与旧人相逢，她要把落在自己身上的伤害一笔笔讨回来。"},
+    zht: {"title": "蝕骨罪", "tagline": "從千金到清潔工，她回來清算舊賬。", "desc": "昔日千金落到從頭謀生的境地。再與舊人相逢，她要把落在自己身上的傷害一筆筆討回來。"}
+  },
+  u05: {
+    zh: {"title": "鲨口逃生", "tagline": "婚礼当天，她被扔进了鲨鱼出没的海里。", "desc": "本该是婚礼的一天，却成了一场求生。把她扔下海的人以为一切已经结束，她却从鲨口游了回来。"},
+    zht: {"title": "鯊口逃生", "tagline": "婚禮當天，她被扔進了鯊魚出沒的海裡。", "desc": "本該是婚禮的一天，卻成了一場求生。把她扔下海的人以為一切已經結束，她卻從鯊口游了回來。"}
+  },
+  u06: {
+    zh: {"title": "摊牌了我真的有系统", "tagline": "别人笑他痴人说梦，直到系统给出了第一项奖励。", "desc": "每完成一次任务，他就能从神秘系统换来改变现实的科技。曾经嘲笑他的家人还没回过神来，国家已经注意到了这些发明。"},
+    zht: {"title": "攤牌了我真的有系統", "tagline": "別人笑他痴人說夢，直到系統給出了第一項獎勵。", "desc": "每完成一次任務，他就能從神秘系統換來改變現實的科技。曾經嘲笑他的家人還沒回過神來，國家已經注意到了這些發明。"}
+  },
+  u08: {
+    zh: {"title": "永冬之下，冻土之上", "tagline": "天寒地冻，一辆破房车成了最后的堡垒。", "desc": "世界陷入漫长的寒冬。极寒里，他把一辆破旧房车当作栖身之处，开着它在冻土上求生。"},
+    zht: {"title": "永冬之下，凍土之上", "tagline": "天寒地凍，一輛破房車成了最後的堡壘。", "desc": "世界陷入漫長的寒冬。極寒里，他把一輛破舊房車當作棲身之處，開著它在凍土上求生。"}
+  },
+  u09: {
+    zh: {"title": "重生！丑小鸭逆袭成了万人迷", "tagline": "活过一次，她决定自己来写结局。", "desc": "曾经默默无闻的女孩得以重生。这次她不再按别人的规矩生活，也渐渐成为众人目光的焦点。"},
+    zht: {"title": "重生！醜小鴨逆襲成了萬人迷", "tagline": "活過一次，她決定自己來寫結局。", "desc": "曾經默默無聞的女孩得以重生。這次她不再按別人的規矩生活，也漸漸成為眾人目光的焦點。"}
+  },
+  u10: {
+    zh: {"title": "乡下来的掌上明珠", "tagline": "从乡下来，她也可以被捧在手心。", "desc": "一位来自乡下的女孩，走进与过去迥然不同的生活，成了备受疼爱的掌上明珠。"},
+    zht: {"title": "鄉下來的掌上明珠", "tagline": "從鄉下來，她也可以被捧在手心。", "desc": "一位來自鄉下的女孩，走進與過去迥然不同的生活，成了備受疼愛的掌上明珠。"}
+  },
+  u11: {
+    zh: {"title": "伪人降临！我是全场唯一预言家。", "tagline": "伪人降临，只有一个人能预知。", "desc": "当伪人出现在人群之中，一位唯一的预言家必须面对自己预见的危机。"},
+    zht: {"title": "偽人降臨！我是全場唯一預言家。", "tagline": "偽人降臨，只有一個人能預知。", "desc": "當偽人出現在人群之中，一位唯一的預言家必須面對自己預見的危機。"}
+  },
+  u12: {
+    zh: {"title": "全民双人求生：升级木屋校花贴贴", "tagline": "全民双人求生，从一座小木屋开始。", "desc": "他与校花结成求生搭档，一边升级木屋，一边在共同生活中拉近距离。"},
+    zht: {"title": "全民雙人求生：升級木屋校花貼貼", "tagline": "全民雙人求生，從一座小木屋開始。", "desc": "他與校花結成求生搭檔，一邊升級木屋，一邊在共同生活中拉近距離。"}
+  },
+  u13: {
+    zh: {"title": "全民神祗，我靠提取万物独自升级", "tagline": "人人都能成神，他靠提取万物独自升级。", "desc": "在全民神祇的世界里，他掌握了从万物中提取力量的本事，独自走上升级之路。"},
+    zht: {"title": "全民神祗，我靠提取萬物獨自升級", "tagline": "人人都能成神，他靠提取萬物獨自升級。", "desc": "在全民神祇的世界里，他掌握了從萬物中提取力量的本事，獨自走上升級之路。"}
+  },
+  u14: {
+    zh: {"title": "全球冰封：我打造了末日安全屋！", "tagline": "全球冰封，先给自己造一座安全屋。", "desc": "当极寒席卷世界，他把求生的希望寄托在亲手打造的安全屋上。"},
+    zht: {"title": "全球冰封：我打造了末日安全屋！", "tagline": "全球冰封，先給自己造一座安全屋。", "desc": "當極寒席捲世界，他把求生的希望寄託在親手打造的安全屋上。"}
+  },
+  u15: {
+    zh: {"title": "公路求生榜一说他要走到公路尽头", "tagline": "公路求生榜第一，偏要跑到终点。", "desc": "在以公路为赛场的求生世界里，排在榜首的人仍有一个目标：走到这条路的尽头。"},
+    zht: {"title": "公路求生榜一說他要走到公路盡頭", "tagline": "公路求生榜第一，偏要跑到終點。", "desc": "在以公路為賽場的求生世界里，排在榜首的人仍有一個目標：走到這條路的盡頭。"}
+  },
+  u16: {
+    zh: {"title": "凛冬末世：开着房车到处浪", "tagline": "开着房车闯进冻土尽头。", "desc": "凛冬把世界变成荒原，一辆能住也能走的房车，成了他在末世四处闯荡的依靠。"},
+    zht: {"title": "凜冬末世：開著房車到處浪", "tagline": "開著房車闖進凍土盡頭。", "desc": "凜冬把世界變成荒原，一輛能住也能走的房車，成了他在末世四處闖蕩的依靠。"}
+  },
+  u17: {
+    zh: {"title": "凡人百世书", "tagline": "凡人的一生，写进百世。", "desc": "一部围绕凡人与百世展开的奇幻短剧。"},
+    zht: {"title": "凡人百世書", "tagline": "凡人的一生，寫進百世。", "desc": "一部圍繞凡人與百世展開的奇幻短劇。"}
+  },
+  u18: {
+    zh: {"title": "反相之地", "tagline": "十一集，走进反相之地。", "desc": "一部以反相之地为题的修仙短剧，全剧共十一集。"},
+    zht: {"title": "反相之地", "tagline": "十一集，走進反相之地。", "desc": "一部以反相之地為題的修仙短劇，全劇共十一集。"}
+  },
+  u19: {
+    zh: {"title": "大将军扛楼养活百万大军", "tagline": "为了养活百万兵，他连楼都扛。", "desc": "大将军肩上的重担，是百万将士的生计。连楼都能扛走的力气，成了他养兵的本钱。"},
+    zht: {"title": "大將軍扛樓養活百萬大軍", "tagline": "為了養活百萬兵，他連樓都扛。", "desc": "大將軍肩上的重擔，是百萬將士的生計。連樓都能扛走的力氣，成了他養兵的本錢。"}
+  },
+  u20: {
+    zh: {"title": "天才机甲师", "tagline": "机甲师的天赋，要在钢铁之间见分晓。", "desc": "一位天才机甲师走进机甲的世界。这是一部融合科幻与冒险的短剧。"},
+    zht: {"title": "天才機甲師", "tagline": "機甲師的天賦，要在鋼鐵之間見分曉。", "desc": "一位天才機甲師走進機甲的世界。這是一部融合科幻與冒險的短劇。"}
+  },
+  u21: {
+    zh: {"title": "天灾末世，她囤满物资后所向披靡！", "tagline": "天灾来临前，她先把物资囤满。", "desc": "灾变打乱了原本的生活，她靠事先囤下的物资，在末世里站稳脚跟。"},
+    zht: {"title": "天災末世，她囤滿物資後所向披靡！", "tagline": "天災來臨前，她先把物資囤滿。", "desc": "災變打亂了原本的生活，她靠事先囤下的物資，在末世里站穩腳跟。"}
+  },
+  u22: {
+    zh: {"title": "天降萌娃，奶爸开店致富", "tagline": "带娃、开店，奶爸的日子一起开张。", "desc": "萌娃突然闯进生活，一位奶爸也开始了自己的开店生意。育儿和致富，从此成了同一份日程。"},
+    zht: {"title": "天降萌娃，奶爸開店致富", "tagline": "帶娃、開店，奶爸的日子一起開張。", "desc": "萌娃突然闖進生活，一位奶爸也開始了自己的開店生意。育兒和致富，從此成了同一份日程。"}
+  },
+  u23: {
+    zh: {"title": "宝星行", "tagline": "宝星行", "desc": "已完结的剧情长剧，全剧共三百一十八集。"},
+    zht: {"title": "寶星行", "tagline": "寶星行", "desc": "已完結的劇情長劇，全劇共三百一十八集。"}
+  },
+  u24: {
+    zh: {"title": "御兽时代", "tagline": "当御兽成为一个时代。", "desc": "在以御兽为主题的世界中展开的奇幻冒险，融合了科幻与御兽题材。"},
+    zht: {"title": "御獸時代", "tagline": "當御獸成為一個時代。", "desc": "在以御獸為主題的世界中展開的奇幻冒險，融合了科幻與御獸題材。"}
+  },
+  u25: {
+    zh: {"title": "御狐", "tagline": "一段关于御狐的奇幻故事。", "desc": "以御狐为题展开的奇幻长剧，全剧共二百四十集。"},
+    zht: {"title": "御狐", "tagline": "一段關於御狐的奇幻故事。", "desc": "以御狐為題展開的奇幻長劇，全劇共二百四十集。"}
+  },
+  u26: {
+    zh: {"title": "惊悚游戏：我只是有亿点点钱", "tagline": "进了惊悚游戏，亿点点钱也能派上用场。", "desc": "一位手握巨款的玩家踏进惊悚游戏，试着用自己的独特优势应付接连而来的挑战。"},
+    zht: {"title": "驚悚游戲：我只是有億點點錢", "tagline": "進了驚悚游戲，億點點錢也能派上用場。", "desc": "一位手握巨款的玩家踏進驚悚游戲，試著用自己的獨特優勢應付接連而來的挑戰。"}
+  },
+  u27: {
+    zh: {"title": "我只是大学生，办案才是副业", "tagline": "主业是读大学，副业才是办案。", "desc": "一位看似平常的大学生，在课业之外还要处理案件。校园生活与办案成了他的双重日常。"},
+    zht: {"title": "我只是大學生，辦案才是副業", "tagline": "主業是讀大學，副業才是辦案。", "desc": "一位看似平常的大學生，在課業之外還要處理案件。校園生活與辦案成了他的雙重日常。"}
+  },
+  u28: {
+    zh: {"title": "我就是丧尸之王", "tagline": "当丧尸之王成了故事的主角。", "desc": "这部末世动作短剧从丧尸之王的视角展开冒险。"},
+    zht: {"title": "我就是喪屍之王", "tagline": "當喪屍之王成了故事的主角。", "desc": "這部末世動作短劇從喪屍之王的視角展開冒險。"}
+  },
+  u29: {
+    zh: {"title": "我李长生重回八零，赶山狩猎养妻女", "tagline": "重回八十年代，进山打猎养妻女。", "desc": "李长生回到八十年代，把赶山狩猎当作谋生的手艺，要亲手撑起妻女的生活。"},
+    zht: {"title": "我李長生重回八零，趕山狩獵養妻女", "tagline": "重回八十年代，進山打獵養妻女。", "desc": "李長生回到八十年代，把趕山狩獵當作謀生的手藝，要親手撐起妻女的生活。"}
+  },
+  u30: {
+    zh: {"title": "我海洛薇兹，在韩国贵族学院假扮千金", "tagline": "她在韩国贵族学院，借了一个千金身份。", "desc": "海洛薇兹以假千金的身份进入贵族学院。校园生活里，她必须应付这个身份带来的一切。"},
+    zht: {"title": "我海洛薇茲，在韓國貴族學院假扮千金", "tagline": "她在韓國貴族學院，借了一個千金身份。", "desc": "海洛薇茲以假千金的身份進入貴族學院。校園生活里，她必須應付這個身份帶來的一切。"}
+  },
+  u31: {
+    zh: {"title": "末世度假酒店", "tagline": "末世里的度假酒店，能留住怎样的生活？", "desc": "一部以末世度假酒店为背景的科幻冒险短剧。"},
+    zht: {"title": "末世度假酒店", "tagline": "末世里的度假酒店，能留住怎樣的生活？", "desc": "一部以末世度假酒店為背景的科幻冒險短劇。"}
+  },
+  u32: {
+    zh: {"title": "末世轮回：我以尸躯化神明", "tagline": "末世轮回里，他要从尸躯走到神位。", "desc": "在不断轮回的末世中，主角以一副尸躯踏上化为神明的道路。"},
+    zht: {"title": "末世輪回：我以屍軀化神明", "tagline": "末世輪回里，他要從屍軀走到神位。", "desc": "在不斷輪回的末世中，主角以一副屍軀踏上化為神明的道路。"}
+  },
+  u33: {
+    zh: {"title": "末世选择，从解析神明开始成神", "tagline": "末世里的成神之路，从解析神明开始。", "desc": "面对末世中的选择，主角试图先理解神明的力量，再走上属于自己的成神之路。"},
+    zht: {"title": "末世選擇，從解析神明開始成神", "tagline": "末世里的成神之路，從解析神明開始。", "desc": "面對末世中的選擇，主角試圖先理解神明的力量，再走上屬於自己的成神之路。"}
+  },
+  u34: {
+    zh: {"title": "末日来临：囤货癖的她又赢麻啦！", "tagline": "末日到了，她的囤货终于派上了用场。", "desc": "面对突然降临的末日，这位爱囤货的女性靠提前备好的物资获得求生优势。"},
+    zht: {"title": "末日來臨：囤貨癖的她又贏麻啦！", "tagline": "末日到了，她的囤貨終於派上了用場。", "desc": "面對突然降臨的末日，這位愛囤貨的女性靠提前備好的物資獲得求生優勢。"}
+  },
+  u35: {
+    zh: {"title": "末日漂流：从小木筏开始无限升级", "tagline": "一块小木筏，也能一路升级。", "desc": "末日来临，主角从漂流的小木筏上起步，靠不断升级改善自己的生存条件。"},
+    zht: {"title": "末日漂流：從小木筏開始無限升級", "tagline": "一塊小木筏，也能一路升級。", "desc": "末日來臨，主角從漂流的小木筏上起步，靠不斷升級改善自己的生存條件。"}
+  },
+  u36: {
+    zh: {"title": "末日疯子：尸潮之下", "tagline": "尸潮压境，末日里还剩下什么？", "desc": "一部以尸潮下的末日求生为背景的科幻冒险短剧。"},
+    zht: {"title": "末日瘋子：屍潮之下", "tagline": "屍潮壓境，末日里還剩下甚麼？", "desc": "一部以屍潮下的末日求生為背景的科幻冒險短劇。"}
+  },
+  u37: {
+    zh: {"title": "末日觉醒，我的神级选择", "tagline": "末日觉醒之后，每一次选择都有了分量。", "desc": "主角在末日觉醒了神级选择能力，必须靠一次次抉择走出自己的生路。"},
+    zht: {"title": "末日覺醒，我的神級選擇", "tagline": "末日覺醒之後，每一次選擇都有了分量。", "desc": "主角在末日覺醒了神級選擇能力，必須靠一次次抉擇走出自己的生路。"}
+  },
+  u38: {
+    zh: {"title": "来自未来的女儿", "tagline": "眼前的女孩说，她是来自未来的女儿。", "desc": "当来自未来的女儿出现在眼前，亲情和原本的人生轨迹发生了交集。"},
+    zht: {"title": "來自未來的女兒", "tagline": "眼前的女孩說，她是來自未來的女兒。", "desc": "當來自未來的女兒出現在眼前，親情和原本的人生軌跡發生了交集。"}
+  },
+  u39: {
+    zh: {"title": "死囚营杀敌就能加点", "tagline": "困在死囚营，杀敌却能让他加点。", "desc": "身在死囚营的主角发现，击败敌人便能增强自己的能力。从此每一次交锋都和活下去有关。"},
+    zht: {"title": "死囚營殺敵就能加點", "tagline": "困在死囚營，殺敵卻能讓他加點。", "desc": "身在死囚營的主角發現，擊敗敵人便能增強自己的能力。從此每一次交鋒都和活下去有關。"}
+  },
+  u40: {
+    zh: {"title": "永夜苟神：十万住户供我发育", "tagline": "永夜降临，他靠十万住户悄悄成长。", "desc": "在漫长的黑夜里，十万住户成为主角积蓄力量、谋求生存的依靠。"},
+    zht: {"title": "永夜苟神：十萬住戶供我發育", "tagline": "永夜降臨，他靠十萬住戶悄悄成長。", "desc": "在漫長的黑夜裡，十萬住戶成為主角積蓄力量、謀求生存的依靠。"}
+  },
+  u41: {
+    zh: {"title": "满朝文武都以为我败家", "tagline": "他每花一笔，满朝文武都替他心疼。", "desc": "朝堂上人人认定他在败家，他的所作所为也由此引出一连串误会。"},
+    zht: {"title": "滿朝文武都以為我敗家", "tagline": "他每花一筆，滿朝文武都替他心疼。", "desc": "朝堂上人人認定他在敗家，他的所作所為也由此引出一連串誤會。"}
+  },
+  u42: {
+    zh: {"title": "狩猎86，兴安岭猎人传", "tagline": "回到一九八六，走进兴安岭猎人的山林。", "desc": "以一九八六年的兴安岭为舞台，讲述猎人在山林中的狩猎生涯。"},
+    zht: {"title": "狩獵86，興安嶺獵人傳", "tagline": "回到一九八六，走進興安嶺獵人的山林。", "desc": "以一九八六年的興安嶺為舞台，講述獵人在山林中的狩獵生涯。"}
+  },
+  u43: {
+    zh: {"title": "空间囤货！我有四合院末世求生", "tagline": "一座四合院，一方空间，都是末世的底气。", "desc": "面对末世，主角一边利用空间囤积物资，一边把自己的四合院经营成容身之处。"},
+    zht: {"title": "空間囤貨！我有四合院末世求生", "tagline": "一座四合院，一方空間，都是末世的底氣。", "desc": "面對末世，主角一邊利用空間囤積物資，一邊把自己的四合院經營成容身之處。"}
+  },
+  u44: {
+    zh: {"title": "穿越六零之我在山洞闷声发家", "tagline": "穿回六十年代，他把家业藏进山洞。", "desc": "穿越到六十年代的主角从山洞起步，在不声不响中积攒自己的家业。"},
+    zht: {"title": "穿越六零之我在山洞悶聲發家", "tagline": "穿回六十年代，他把家業藏進山洞。", "desc": "穿越到六十年代的主角從山洞起步，在不聲不響中積攢自己的家業。"}
+  },
+  u45: {
+    zh: {"title": "精神小妹也要修机甲吗", "tagline": "机甲坏了，这位精神小妹也能上手。", "desc": "她闯进了机甲维修的世界。一位性格鲜明的少女和冰冷的机械，碰上了同一道难题。"},
+    zht: {"title": "精神小妹也要修機甲嗎", "tagline": "機甲壞了，這位精神小妹也能上手。", "desc": "她闖進了機甲維修的世界。一位性格鮮明的少女和冰冷的機械，碰上了同一道難題。"}
+  },
+  u46: {
+    zh: {"title": "荒岛上还摆高姿态", "tagline": "困在荒岛，昔日的姿态还管用吗？", "desc": "当熟悉的生活被荒岛取代，高高在上的姿态也要经受生存的考验。"},
+    zht: {"title": "荒島上還擺高姿態", "tagline": "困在荒島，昔日的姿態還管用嗎？", "desc": "當熟悉的生活被荒島取代，高高在上的姿態也要經受生存的考驗。"}
+  },
+  u47: {
+    zh: {"title": "荒岛我为王，女神靠边站", "tagline": "到了荒岛，他要自己做主。", "desc": "困在孤岛上的主角决心掌握主动，在求生与人际关系之间作出自己的选择。"},
+    zht: {"title": "荒島我為王，女神靠邊站", "tagline": "到了荒島，他要自己做主。", "desc": "困在孤島上的主角決心掌握主動，在求生與人際關係之間作出自己的選擇。"}
+  },
+  u48: {
+    zh: {"title": "觉醒伪神：神明弃我我自为神8", "tagline": "既然被神明舍弃，他便自己成神。", "desc": "觉醒伪神之力的主角遭到神明弃置，于是踏上一条由自己决定的成神之路。"},
+    zht: {"title": "覺醒偽神：神明棄我我自為神8", "tagline": "既然被神明捨棄，他便自己成神。", "desc": "覺醒偽神之力的主角遭到神明棄置，於是踏上一條由自己決定的成神之路。"}
+  },
+  u49: {
+    zh: {"title": "让你当保安，没让你镇压SSS级诡异", "tagline": "原本只是当保安，却要镇压 SSS 级诡异。", "desc": "一份看似普通的保安工作，把主角推到了最危险的诡异面前。"},
+    zht: {"title": "讓你當保安，沒讓你鎮壓SSS級詭異", "tagline": "原本只是當保安，卻要鎮壓 SSS 級詭異。", "desc": "一份看似普通的保安工作，把主角推到了最危險的詭異面前。"}
+  },
+  u50: {
+    zh: {"title": "诡异入侵，当值者异闻录", "tagline": "诡异入侵之后，当值的人见到了什么？", "desc": "以当值者的视角，记下诡异入侵时接连出现的异闻。"},
+    zht: {"title": "詭異入侵，當值者異聞錄", "tagline": "詭異入侵之後，當值的人見到了甚麼？", "desc": "以當值者的視角，記下詭異入侵時接連出現的異聞。"}
+  },
+  u51: {
+    zh: {"title": "谁让这个文盲修仙的", "tagline": "读书识字这道关，还没拦住他修仙。", "desc": "一位不识字的修仙者闯进修行世界，带着与别人截然不同的起点踏上仙途。"},
+    zht: {"title": "誰讓這個文盲修仙的", "tagline": "讀書識字這道關，還沒攔住他修仙。", "desc": "一位不識字的修仙者闖進修行世界，帶著與別人截然不同的起點踏上仙途。"}
+  },
+  u52: {
+    zh: {"title": "逆江湖之苍生为局", "tagline": "这一局江湖，牵动的是苍生。", "desc": "一部将江湖风波与苍生命运交织在一起的奇幻修仙长剧。"},
+    zht: {"title": "逆江湖之蒼生為局", "tagline": "這一局江湖，牽動的是蒼生。", "desc": "一部將江湖風波與蒼生命運交織在一起的奇幻修仙長劇。"}
+  },
+  u53: {
+    zh: {"title": "遇春枯木生：权臣的掌上明珠", "tagline": "权臣的掌上明珠，也遇到了自己的春天。", "desc": "以权臣与掌上明珠为线索展开的爱情故事，讲述如同枯木逢春般的际遇。"},
+    zht: {"title": "遇春枯木生：權臣的掌上明珠", "tagline": "權臣的掌上明珠，也遇到了自己的春天。", "desc": "以權臣與掌上明珠為線索展開的愛情故事，講述如同枯木逢春般的際遇。"}
+  },
+  u54: {
+    zh: {"title": "重生八零渔村带妻女赶海暴富", "tagline": "重回八零渔村，一家人向海滩讨生活。", "desc": "重生回到八十年代的渔村，他带上妻女赶海，想靠潮涨潮落间的收获让一家人富足起来。"},
+    zht: {"title": "重生八零漁村帶妻女趕海暴富", "tagline": "重回八零漁村，一家人向海灘討生活。", "desc": "重生回到八十年代的漁村，他帶上妻女趕海，想靠潮漲潮落間的收穫讓一家人富足起來。"}
+  },
+  u55: {
+    zh: {"title": "重生螳螂，觉醒无限吞噬进化", "tagline": "重生成螳螂，进化从第一次吞噬开始。", "desc": "主角重生为一只螳螂，却觉醒了无限吞噬进化的能力，走上不断蜕变的道路。"},
+    zht: {"title": "重生螳螂，覺醒無限吞噬進化", "tagline": "重生成螳螂，進化從第一次吞噬開始。", "desc": "主角重生為一隻螳螂，卻覺醒了無限吞噬進化的能力，走上不斷蛻變的道路。"}
+  },
+  u56: {
+    zh: {"title": "零号小队：北辰揽星河", "tagline": "零号小队，向星河出发。", "desc": "一部以零号小队为主角的科幻冒险短剧，把故事的目光投向北辰与星河。"},
+    zht: {"title": "零號小隊：北辰攬星河", "tagline": "零號小隊，向星河出發。", "desc": "一部以零號小隊為主角的科幻冒險短劇，把故事的目光投向北辰與星河。"}
+  }
+};
+
+/* One-line synopses for the featured series and the three home collections. */
+const HOME_SHOW_TAGLINES = {
+  en: {
+    u02: 'A bodybuilder lands in ancient China and takes a job as a strategist.',
+    u04: 'Once an heiress, now a cleaner, she returns to settle old scores.',
+    u05: 'On her wedding day, someone throws her into shark-infested waters.',
+    u06: 'They laugh at his mysterious system until he earns its first reward.',
+    u08: 'As the world freezes, a battered RV becomes his last refuge.',
+    u09: 'Given a second life, a shy girl decides to write her own ending.',
+    u14: 'When the whole world freezes, he builds his own shelter.',
+    u21: 'She stocks up before disaster strikes. Now those supplies keep her alive.',
+    u22: 'A baby arrives out of the blue. A new dad opens a shop.',
+    u29: 'Back in the 1980s, he hunts in the mountains to feed his wife and daughter.',
+    u30: 'At an elite Korean school, she passes herself off as an heiress.',
+    u35: 'The world has ended. All he has is a raft he can keep upgrading.',
+    u36: 'Where can anyone shelter when the zombie hordes close in?',
+    u38: 'A girl arrives from the future and says she is their daughter.',
+    u43: 'A hidden dimension holds the supplies. An old courtyard house offers shelter.',
+    u54: 'Back in an ’80s fishing village, his family makes a living at low tide.'
+  },
+  id: {
+    u02: 'Seorang binaragawan terlempar ke Tiongkok kuno dan memilih jadi ahli strategi.',
+    u04: 'Dulu pewaris kaya, kini petugas kebersihan. Ia kembali untuk menuntut balas.',
+    u05: 'Pada hari pernikahannya, ia dilempar ke laut yang penuh hiu.',
+    u06: 'Mereka menertawakannya sampai sistem misterius itu memberi hadiah pertama.',
+    u08: 'Saat dunia membeku, mobil kemah usang menjadi tempat berlindung terakhirnya.',
+    u09: 'Terlahir kembali, gadis pendiam itu memilih jalan hidupnya sendiri.',
+    u14: 'Saat dunia membeku, ia membangun tempat perlindungannya sendiri.',
+    u21: 'Ia menimbun perbekalan sebelum bencana datang. Kini itulah bekal hidupnya.',
+    u22: 'Seorang bayi tiba-tiba hadir. Sang ayah baru pun membuka toko.',
+    u29: 'Kembali ke tahun 80-an, ia berburu di gunung demi istri dan putrinya.',
+    u30: 'Di sekolah elite Korea, ia menyamar sebagai putri keluarga kaya.',
+    u35: 'Di tengah kiamat, ia hanya punya rakit kecil yang bisa terus ditingkatkan.',
+    u36: 'Ke mana harus berlindung saat gerombolan zombi kian mendekat?',
+    u38: 'Seorang gadis dari masa depan muncul dan mengaku sebagai putri mereka.',
+    u43: 'Ia menyimpan bekal di dimensi tersembunyi dan berlindung di rumah berhalaman.',
+    u54: 'Kembali ke desa nelayan tahun 80-an, keluarganya mencari nafkah saat laut surut.'
+  },
+  th: {
+    u02: 'หนุ่มนักกล้ามย้อนเวลาไปจีนโบราณ แล้วเลือกเป็นกุนซือ',
+    u04: 'จากทายาทเศรษฐีสู่แม่บ้านทำความสะอาด เธอกลับมาทวงแค้น',
+    u05: 'ในวันแต่งงาน เธอถูกโยนลงทะเลที่เต็มไปด้วยฉลาม',
+    u06: 'ใคร ๆ ก็หัวเราะเยาะเขา จนระบบลึกลับมอบรางวัลชิ้นแรกให้',
+    u08: 'เมื่อโลกกลายเป็นน้ำแข็ง รถบ้านเก่า ๆ กลายเป็นที่พึ่งสุดท้ายของเขา',
+    u09: 'เมื่อได้เกิดใหม่ เด็กสาวเงียบขรึมขอเลือกเส้นทางชีวิตด้วยตัวเอง',
+    u14: 'เมื่อความหนาวแช่แข็งทั้งโลก เขาลงมือสร้างที่หลบภัยด้วยตัวเอง',
+    u21: 'เธอกักตุนเสบียงก่อนภัยพิบัติจะมาถึง ตอนนี้เสบียงนั้นช่วยให้เธอรอด',
+    u22: 'จู่ ๆ ก็มีลูกน้อยเข้ามาในชีวิต คุณพ่อมือใหม่จึงเปิดร้านไปด้วยเลี้ยงลูกไปด้วย',
+    u29: 'เขาย้อนกลับไปยุค 80 เข้าป่าล่าสัตว์เพื่อเลี้ยงภรรยาและลูกสาว',
+    u30: 'เธอสวมรอยเป็นลูกสาวเศรษฐีในโรงเรียนชนชั้นสูงของเกาหลี',
+    u35: 'วันสิ้นโลกมาถึง เขามีเพียงแพไม้เล็ก ๆ ที่อัปเกรดได้ไม่รู้จบ',
+    u36: 'จะหนีไปหลบที่ไหน เมื่อฝูงซอมบี้กำลังบุกเข้ามา?',
+    u38: 'เด็กสาวจากอนาคตปรากฏตัว พร้อมบอกว่าเธอคือลูกสาว',
+    u43: 'เขาเก็บเสบียงไว้ในมิติลับ แล้วใช้บ้านล้อมลานเป็นที่หลบภัย',
+    u54: 'เขาย้อนกลับไปหมู่บ้านประมงยุค 80 พาครอบครัวหาของทะเลยามน้ำลง'
+  },
+  vi: {
+    u02: 'Chàng trai mê thể hình xuyên về cổ đại và chọn làm quân sư.',
+    u04: 'Từ tiểu thư thành lao công, cô trở về đòi lại món nợ cũ.',
+    u05: 'Ngay ngày cưới, cô bị ném xuống vùng biển đầy cá mập.',
+    u06: 'Ai cũng cười nhạo anh, cho đến khi hệ thống trao phần thưởng đầu tiên.',
+    u08: 'Giữa thế giới đóng băng, chiếc xe dã ngoại cũ là nơi trú ẩn cuối cùng của anh.',
+    u09: 'Được sống lại, cô gái nhút nhát quyết tự viết cái kết cho mình.',
+    u14: 'Khi cả thế giới đóng băng, anh tự tay xây nơi trú ẩn.',
+    u21: 'Cô tích trữ nhu yếu phẩm trước thiên tai. Giờ số hàng ấy giúp cô sống sót.',
+    u22: 'Một em bé bất ngờ xuất hiện. Ông bố trẻ vừa mở tiệm vừa chăm con.',
+    u29: 'Trở về những năm 80, anh lên núi săn thú để nuôi vợ con.',
+    u30: 'Ở ngôi trường dành cho giới thượng lưu Hàn Quốc, cô giả làm tiểu thư nhà giàu.',
+    u35: 'Giữa ngày tận thế, anh chỉ có một chiếc bè gỗ có thể nâng cấp mãi.',
+    u36: 'Còn nơi nào để trốn khi bầy xác sống đang tràn đến?',
+    u38: 'Một cô bé từ tương lai xuất hiện và nhận mình là con gái của họ.',
+    u43: 'Cất đồ trong không gian riêng, anh tìm chỗ trú trong căn nhà tứ hợp viện.',
+    u54: 'Trở về làng chài thập niên 80, cả nhà ra bãi kiếm sống mỗi khi triều rút.'
+  },
+  ms: {
+    u02: 'Seorang ahli bina badan terdampar di China purba lalu memilih menjadi ahli strategi.',
+    u04: 'Dahulu pewaris harta, kini tukang cuci. Dia kembali untuk membalas dendam.',
+    u05: 'Pada hari perkahwinannya, dia dicampak ke laut yang dipenuhi jerung.',
+    u06: 'Semua orang mentertawakannya sehinggalah sistem misteri itu memberi ganjaran pertama.',
+    u08: 'Ketika dunia membeku, sebuah van perkhemahan usang menjadi tempat terakhirnya berlindung.',
+    u09: 'Diberi peluang hidup sekali lagi, gadis pendiam itu memilih jalannya sendiri.',
+    u14: 'Apabila seluruh dunia membeku, dia membina tempat perlindungannya sendiri.',
+    u21: 'Dia mengumpul bekalan sebelum bencana melanda. Kini bekalan itulah yang menyelamatkannya.',
+    u22: 'Seorang bayi tiba-tiba hadir. Si ayah membuka kedai sambil menjaga anak.',
+    u29: 'Kembali ke tahun 80-an, dia berburu di gunung untuk menyara isteri dan anak perempuannya.',
+    u30: 'Di sekolah elit Korea, dia menyamar sebagai anak keluarga berada.',
+    u35: 'Dunia dilanda malapetaka. Yang ada cuma rakit kayu yang boleh terus dinaik taraf.',
+    u36: 'Ke mana hendak berlindung apabila gerombolan zombi semakin hampir?',
+    u38: 'Seorang gadis dari masa depan muncul dan mengaku sebagai anak mereka.',
+    u43: 'Dia menyimpan bekalan di dimensi tersembunyi dan berlindung di rumah berhalaman.',
+    u54: 'Kembali ke kampung nelayan tahun 80-an, sekeluarga mencari rezeki ketika air surut.'
+  },
+  fil: {
+    u02: 'Napadpad sa sinaunang Tsina ang isang bodybuilder at piniling maging tagapayo sa digmaan.',
+    u04: 'Dating tagapagmana, ngayon ay tagalinis. Bumalik siya para maningil.',
+    u05: 'Sa araw ng kasal niya, itinapon siya sa dagat na puno ng pating.',
+    u06: 'Pinagtawanan siya ng lahat hanggang sa ibigay ng sistema ang unang gantimpala.',
+    u08: 'Sa mundong nagyeyelo, isang lumang camper van ang huli niyang kanlungan.',
+    u09: 'Nabigyan ng pangalawang buhay ang mahiyaing dalaga. Siya na ang pipili ng sarili niyang landas.',
+    u14: 'Habang nagyeyelo ang buong mundo, nagtatayo siya ng sariling kanlungan.',
+    u21: 'Nag-ipon siya ng suplay bago dumating ang sakuna. Iyon na ang bumubuhay sa kaniya.',
+    u22: 'Biglang may sanggol sa buhay niya. Nagbukas ng tindahan ang bagong tatay.',
+    u29: 'Balik sa dekada 80, nangangaso siya sa bundok para sa kaniyang asawa at anak.',
+    u30: 'Sa isang paaralan para sa mayayaman sa Korea, nagpapanggap siyang tagapagmana.',
+    u35: 'Sa katapusan ng mundo, paulit-ulit niyang pinatitibay ang munting balsa niya.',
+    u36: 'Saan pa makapagtatago kapag papalapit na ang sangkaterbang zombie?',
+    u38: 'Dumating ang isang dalaga mula sa hinaharap at nagpakilalang anak nila.',
+    u43: 'May tagong dimensiyon para sa suplay at bahay na may patyo para masilungan.',
+    u54: 'Balik sa nayon ng mga mangingisda noong dekada 80, sa dalampasigan kumakayod ang pamilya tuwing kati.'
+  }
+};
+
 let currentLang = 'en';
+
+function displayShowTitle(show) {
+  const localized = CHINESE_SHOW_COPY[show.id]?.[currentLang];
+  return localized?.title || ((currentLang === 'zh' || currentLang === 'zht') && show.titleZh) || show.title;
+}
+function displayShowTagline(show) {
+  return CHINESE_SHOW_COPY[show.id]?.[currentLang]?.tagline ||
+    HOME_SHOW_TAGLINES[currentLang]?.[show.id] || show.tagline || '';
+}
+function displayShowDesc(show) {
+  const chinese = CHINESE_SHOW_COPY[show.id]?.[currentLang];
+  if (chinese) return chinese.desc;
+  return show.desc || '';
+}
+function showSearchTerms(show) {
+  const variants = CHINESE_SHOW_COPY[show.id];
+  return [show.title, show.titleZh, show.tagline, variants?.zh.title, variants?.zht.title,
+    ...show.genres, ...show.genres.map(trGenre), ...(show.aliases || [])].filter(Boolean);
+}
+function showDetailsUrl(show) {
+  return 'drama/' + encodeURIComponent(show.id) + '.html?lang=' + encodeURIComponent(currentLang);
+}
+function watchUrl(show, episode, { play = false } = {}) {
+  const params = new URLSearchParams({ id: show.id, ep: episode, lang: currentLang });
+  if (play) params.set('autoplay', '1');
+  return 'watch.html?' + params;
+}
+
 
 function t(key, vars) {
   let s = (I18N[currentLang] && I18N[currentLang][key]) ?? I18N.en[key] ?? key;
@@ -907,7 +1695,10 @@ function detectLang() {
   /* URL parameter wins (SEO landing + shareable language links) */
   try {
     const urlLang = new URLSearchParams(location.search).get('lang');
-    if (urlLang && I18N[urlLang]) return urlLang;
+    if (urlLang && Object.hasOwn(I18N, urlLang)) {
+      if (store.get('lang', null) !== urlLang) store.set('lang', urlLang);
+      return urlLang;
+    }
   } catch (e) {}
   const saved = store.get('lang', null);
   if (saved && I18N[saved]) return saved;
@@ -925,7 +1716,7 @@ function detectLang() {
 
 /* Replace text of all [data-i18n] / [data-i18n-ph] nodes */
 function applyI18n() {
-  document.documentElement.lang = currentLang;
+  document.documentElement.lang = currentLang === 'zht' ? 'zh-Hant' : currentLang;
   document.dispatchEvent(new CustomEvent('yt688:langchange'));
   /* reflect language in the URL for shareable/crawlable links */
   try {
@@ -933,16 +1724,28 @@ function applyI18n() {
     u.searchParams.set('lang', currentLang);
     history.replaceState(null, '', u.toString());
   } catch (e) {}
-  const meta = document.querySelector('meta[name="theme-color"]');
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+    el.setAttribute('aria-label', t(el.dataset.i18nAria));
+  });
+  document.querySelectorAll('a[href]').forEach(link => {
+    const href = link.getAttribute('href');
+    if (!href || href.startsWith('#')) return;
+    const url = new URL(link.href);
+    if (url.origin !== location.origin || !/(?:\/(?:index|download|watch|privacy)\.html|\/drama\/u\d+\.html|\/)$/.test(url.pathname)) return;
+    url.searchParams.set('lang', currentLang);
+    link.setAttribute('href', url.pathname + url.search + url.hash);
+  });
   document.querySelectorAll('[data-i18n]').forEach(el => {
     el.textContent = t(el.dataset.i18n);
   });
   document.querySelectorAll('[data-i18n-ph]').forEach(el => {
     el.placeholder = t(el.dataset.i18nPh);
   });
-  document.title = currentLang === 'en'
-    ? 'YT688 — AI Micro Dramas, Binge in Minutes'
-    : `YT688 — ${t('nav_home')} · AI Micro Dramas`;
+  if (document.getElementById('view-home')) {
+    document.title = currentLang === 'zh' ? 'YT688 · AI 短剧' :
+      currentLang === 'zht' ? 'YT688 · AI 短劇' : 'YT688 · AI Micro Dramas';
+    document.querySelector('meta[name="description"]').content = t('home_intro');
+  }
 }
 
 function initLang(onChange) {
@@ -964,6 +1767,8 @@ function initLang(onChange) {
           applyI18n();
           onChange?.();
           menu.classList.remove('open');
+          btn.setAttribute('aria-expanded', 'false');
+          btn.focus();
         })
       );
     };
@@ -973,10 +1778,20 @@ function initLang(onChange) {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       renderMenu();
-      menu.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(menu.classList.toggle('open')));
     });
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('.lang-wrap')) menu.classList.remove('open');
+      if (!e.target.closest('.lang-wrap')) {
+        menu.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+    menu.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        menu.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.focus();
+      }
     });
     updateLangBtn();
   }

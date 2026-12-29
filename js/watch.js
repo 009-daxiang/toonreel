@@ -295,8 +295,100 @@ video.addEventListener('ended', () => {
   activeMedia.completed = true;
   saveProgress(show.id, currentEp, 1, video.duration, true);
   YTAnalytics.track('complete', { show: show.id, ep: currentEp });
-  if (autoNext.getAttribute('aria-pressed') === 'true' && currentEp < show.episodes) goNext();
+  if (autoNext.getAttribute('aria-pressed') !== 'true') return;
+  if (currentEp < show.episodes) goNext();
+  else startNextShowCountdown(); /* finale — binge straight into the next series */
 });
+
+/* ---------- binge next show (auto-play the next series after the finale) ---------- */
+const NEXT_SHOW_DELAY = 5; /* seconds shown on the countdown card */
+let nextShowTimer = null;
+
+function pickNextShow() {
+  const idx = SHOWS.indexOf(show);
+  if (idx === -1 || SHOWS.length < 2) return null;
+  const fromGenres = Array.isArray(show.genres) ? show.genres : [];
+  let fallback = null;
+  for (let step = 1; step < SHOWS.length; step++) {
+    const cand = SHOWS[(idx + step) % SHOWS.length];
+    if (!cand || cand.id === show.id) continue;
+    if (!fallback) fallback = cand;
+    const g = Array.isArray(cand.genres) ? cand.genres : [];
+    if (fromGenres.length && g.some(genre => fromGenres.includes(genre))) return cand;
+  }
+  return fallback;
+}
+
+function clearNextShowCountdown() {
+  if (nextShowTimer) { clearInterval(nextShowTimer); nextShowTimer = null; }
+  document.getElementById('nextShowCard')?.remove();
+}
+
+/* card styles ship with the player script so the css release stays untouched */
+if (!document.getElementById('nextShowCardStyle')) {
+  const nscStyle = document.createElement('style');
+  nscStyle.id = 'nextShowCardStyle';
+  nscStyle.textContent = `
+#nextShowCard{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);width:min(92%,560px);z-index:40;border-radius:14px;padding:12px;background:rgba(10,10,14,.92);border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 40px rgba(0,0,0,.5);backdrop-filter:blur(8px)}
+.nsc-inner{display:flex;gap:12px;align-items:center}
+.nsc-poster{width:64px;height:96px;object-fit:cover;border-radius:8px;flex:none}
+.nsc-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.nsc-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#ffd166}
+.nsc-title{font-size:15px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nsc-meta{font-size:12px;color:rgba(255,255,255,.6)}
+.nsc-actions{margin-left:auto;display:flex;flex-direction:column;gap:6px;flex:none}
+.nsc-btn{border:none;border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;white-space:nowrap}
+.nsc-go{background:linear-gradient(135deg,#e50914,#ff4d4d);color:#fff;font-weight:600}
+.nsc-cancel{background:rgba(255,255,255,.12);color:#fff}
+@media (max-width:560px){#nextShowCard{bottom:56px}.nsc-inner{flex-wrap:wrap}.nsc-actions{margin-left:0;flex-direction:row;width:100%}.nsc-go,.nsc-cancel{flex:1;text-align:center}}`;
+  document.head.appendChild(nscStyle);
+}
+
+function nextShowUrl(next) {
+  const url = new URL('watch.html', location.href);
+  url.searchParams.set('id', next.id);
+  url.searchParams.set('ep', '1');
+  url.searchParams.set('autoplay', '1');
+  const lang = params.get('lang');
+  if (lang) url.searchParams.set('lang', lang);
+  return url.pathname + url.search;
+}
+
+function startNextShowCountdown() {
+  clearNextShowCountdown();
+  const next = pickNextShow();
+  if (!next) return;
+  const url = nextShowUrl(next);
+  const card = document.createElement('div');
+  card.id = 'nextShowCard';
+  card.innerHTML = `
+    <div class="nsc-inner">
+      <img class="nsc-poster" src="${escapeMarkup(posterFor(next))}" alt="">
+      <div class="nsc-copy">
+        <span class="nsc-label">${escapeMarkup(t('next_show'))}</span>
+        <strong class="nsc-title">${escapeMarkup(displayShowTitle(next))}</strong>
+        <span class="nsc-meta">${next.episodes} ${escapeMarkup(t('eps_total'))}</span>
+      </div>
+      <div class="nsc-actions">
+        <button class="nsc-btn nsc-go" type="button"></button>
+        <button class="nsc-btn nsc-cancel" type="button">${escapeMarkup(t('cancel'))}</button>
+      </div>
+    </div>`;
+  card.querySelector('.nsc-go').addEventListener('click', () => { location.href = url; });
+  card.querySelector('.nsc-cancel').addEventListener('click', clearNextShowCountdown);
+  player.appendChild(card);
+  let left = NEXT_SHOW_DELAY;
+  const label = card.querySelector('.nsc-go');
+  const paintLabel = () => { label.textContent = t('next_show_play', { n: left }); };
+  paintLabel();
+  nextShowTimer = setInterval(() => {
+    left -= 1;
+    if (left <= 0) { location.href = url; return; }
+    paintLabel();
+  }, 1000);
+  /* Rewatching the finale (or any new playback) cancels the pending jump. */
+  video.addEventListener('play', clearNextShowCountdown, { once: true });
+}
 autoNext.addEventListener('click', () => {
   const enabled = autoNext.getAttribute('aria-pressed') !== 'true';
   autoNext.setAttribute('aria-pressed', String(enabled));
