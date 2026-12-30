@@ -50,6 +50,12 @@ const SELF_ADS = [
     link: 'https://shopee.tw/product/1118762993/28603904783/',
     title: '軟皮娃娃鞋 · 黑/米兩色',
     price: 'NT$309'
+  },
+  {
+    video: 'https://video.yt688.app/uploads/ads/shopee-04.mp4',
+    link: 'https://shopee.tw/product/1118762993/25379630233/',
+    title: '帆布休閒鞋 · 多色可選',
+    price: 'NT$536'
   }
 ];
 
