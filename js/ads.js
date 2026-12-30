@@ -90,9 +90,18 @@ function nextSessionPlayback() {
   return n;
 }
 
+/* 台湾访客识别:设备时区 = Asia/Taipei(人在台湾才能收货下单)。
+   不用语言判断——大陆/海外用户的浏览器也可能带繁体语言,会误判。 */
+function isTwVisitor() {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return tz === 'Asia/Taipei';
+  } catch (e) { return false; }
+}
+
 /* Runs before each episode playback; resolves once the ad slot is done.
-   广告优先级:VAST 瀑布流 → 自助广告(自有店铺推广)。
-   两者都无 → 安静继续播放。 */
+   广告优先级:VAST 瀑布流(所有地区)→ 虾皮自助广告(仅台湾访客)。
+   都不适用 → 安静继续播放。 */
 async function playbackAdGate(signal) {
   const hasVast = AD_CONFIG.preroll.vastTags.filter(Boolean).length > 0;
   if (!hasVast && !SELF_ADS.length) return;
@@ -104,6 +113,8 @@ async function playbackAdGate(signal) {
     return;
   }
   if (signal.aborted) return;
+  /* 虾皮自广告仅展示给台湾访客(蝦皮台灣無法跨境下單) */
+  if (!isTwVisitor()) { window.YTVisitorAnalytics?.track?.('selfad_skip_non_tw'); return; }
   const ad = SELF_ADS[(n - 1) % SELF_ADS.length];
   await playSelfAd(ad, signal, { skippable: true });
 }
