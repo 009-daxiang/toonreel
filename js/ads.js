@@ -89,26 +89,48 @@ async function playbackAdGate(signal) {
   if (!adShown && mandatory) await smartlinkContinue(signal);
 }
 
-/* Mandatory slot with no fill → partner-page click continues playback. */
+/* Mandatory slot with no fill → offer the Smartlink partner page in a NEW
+   window and auto-continue playback after a short countdown. The viewer is
+   never left stranded on a blank partner page (bug reported 2026-12-31). */
+const SMARTLINK_CONTINUE_SECONDS = 5;
 function smartlinkContinue(signal) {
   return new Promise(resolve => {
     const player = document.getElementById('player');
     if (!player || signal.aborted) { resolve(); return; }
     const layer = document.createElement('div');
     layer.className = 'ad-layer ad-unlock';
-    layer.innerHTML = `<a id="adUnlockBtn" href="${SMARTLINK}" target="_blank" rel="noopener" ` +
+    layer.innerHTML =
+      `<a id="adSmartlinkBtn" href="${SMARTLINK}" target="_blank" rel="noopener" ` +
       `style="display:block;text-align:center;padding:14px 16px;border:none;border-radius:12px;` +
       `background:linear-gradient(90deg,#16a34a,#8b5cf6);color:#fff;font-size:16px;font-weight:700;` +
-      `text-decoration:none">打开合作站点以继续观看 · Open partner page to continue</a>`;
+      `text-decoration:none">打开合作站点(新窗口) · Open partner page</a>` +
+      `<p id="adSmartlinkHint" style="color:rgba(255,255,255,.65);font-size:13px;text-align:center;margin:10px 0 0"></p>`;
+    const btn = layer.querySelector('#adSmartlinkBtn');
+    const hint = layer.querySelector('#adSmartlinkHint');
     const done = () => {
+      clearInterval(timer);
       signal.removeEventListener('abort', done);
       layer.remove();
       resolve();
     };
-    layer.querySelector('#adUnlockBtn').addEventListener('click', () => {
+    btn.addEventListener('click', event => {
+      /* 点击手势里开新窗口最稳;若浏览器拦截弹窗则退回链接默认行为 */
+      const win = window.open(SMARTLINK, '_blank', 'noopener');
+      if (win) event.preventDefault();
       window.YTVisitorAnalytics?.track?.('smartlink_open');
       done();
     });
+    let left = SMARTLINK_CONTINUE_SECONDS;
+    const tick = () => {
+      if (left > 0) {
+        hint.textContent = `已在新窗口打开合作站点 · ${left} 秒后自动继续播放 · auto-continue in ${left}s`;
+        left -= 1;
+      } else {
+        done();
+      }
+    };
+    tick();
+    const timer = setInterval(tick, 1000);
     signal.addEventListener('abort', done, { once: true });
     player.appendChild(layer);
   });
