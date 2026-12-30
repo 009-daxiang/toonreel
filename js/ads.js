@@ -36,12 +36,11 @@ const AD_CONFIG = {
   preroll: {
     enabled: true,
     skipAfter: 5,                       /* seconds before Skip appears */
-    /* VAST 瀑布流:按顺序请求,主源无填充时自动落到备用源;
-       注册第二家联盟(Monetag/Galaksion 等支持 VAST 的)后把 tag 填进空串处 */
-    vastTags: [
-      'https://funny-tooth.com/dLmlFnznd.GbN/v/ZoGuUA/SeQmS9NuDZvUol-klPxTsc-2uN/DykfzbMFTAchtANSzFYD0oOvTGM/yrM-Ql', /* HilltopAds — primary */
-      ''                                              /* fallback VAST — 待填 */
-    ]
+    /* VAST 瀑布流:按顺序请求,无填充时自动落到下一个源。
+       HilltopAds 已于 2026-12-31 移除(站点申请被拒:流量质量差,无法重审)。
+       当前源列表为空 = 强制位暂不播广告,等虾皮自广告或新 VAST 源接入后填入:
+       vastTags: [ '你的 VAST tag URL', ... ] */
+    vastTags: []
   },
 
   banners: {
@@ -80,9 +79,11 @@ function nextSessionPlayback() {
 }
 
 /* Runs before each episode playback; resolves once the ad slot is done.
-   红果模式:强制位只播视频广告,无填充时安静继续播放(不弹外链)。
+   红果模式:强制位只播视频广告,无填充时安静继续播放。
    想提高强制位"必有视频"的概率 → 在 AD_CONFIG.preroll.vastTags 里多接几家 VAST 源。 */
 async function playbackAdGate(signal) {
+  /* 源列表为空(如 HilltopAds 移除后的过渡期)→ 无广告,直接放行 */
+  if (!AD_CONFIG.preroll.vastTags.filter(Boolean).length) return;
   const n = nextSessionPlayback();
   const mandatory = n > 1 && (n - 1) % AD_EVERY_N === 0;
   if (!mandatory && n !== 1) return;
