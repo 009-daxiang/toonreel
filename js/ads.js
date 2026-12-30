@@ -38,6 +38,18 @@ const SELF_ADS = [
     link: 'https://shopee.tw/product/1118762993/45610747697/',
     title: '運動休閒鞋 · 多色可選',
     price: 'NT$808'
+  },
+  {
+    video: 'https://video.yt688.app/uploads/ads/shopee-02.mp4',
+    link: 'https://shopee.tw/product/1118762993/25780074006/',
+    title: '潮流拖鞋 · 多色可選',
+    price: 'NT$337-406'
+  },
+  {
+    video: 'https://video.yt688.app/uploads/ads/shopee-03.mp4',
+    link: 'https://shopee.tw/product/1118762993/28603904783/',
+    title: '軟皮娃娃鞋 · 黑/米兩色',
+    price: 'NT$309'
   }
 ];
 
@@ -115,7 +127,12 @@ async function playbackAdGate(signal) {
   if (signal.aborted) return;
   /* 虾皮自广告仅展示给台湾访客(蝦皮台灣無法跨境下單) */
   if (!isTwVisitor()) { window.YTVisitorAnalytics?.track?.('selfad_skip_non_tw'); return; }
-  const ad = SELF_ADS[(n - 1) % SELF_ADS.length];
+  /* 轮换独立计数:每播一条自广告就 +1,保证每个产品都能轮到
+     (不能用 (n-1)%N——6 恰好能被产品数整除,会导致永远播第一个) */
+  let rot = 0;
+  try { rot = parseInt(sessionStorage.getItem('yt688:selfad_rot') || '0', 10) || 0; } catch (e) { /* private mode */ }
+  const ad = SELF_ADS[rot % SELF_ADS.length];
+  try { sessionStorage.setItem('yt688:selfad_rot', String(rot + 1)); } catch (e) { /* private mode */ }
   await playSelfAd(ad, signal, { skippable: true });
 }
 
