@@ -26,8 +26,8 @@
      → earnings = impressions / 1000 × CPM
    ============================================================ */
 
-const SMARTLINK = 'https://asiafilm.org/4/2b66f01c239b08026b02194a784ae883'; /* Adsterra Smartlink — live */
-const SMARTLINK_FREQ = 24 * 60 * 60 * 1000; /* one ad per visitor per 24h */
+/* Adsterra Smartlink(asiafilm.org)已于 2026-12-31 移除:强制位无填充时
+   不再弹外链按钮,安静继续播放。收益来源回归纯视频贴片 + 横幅。 */
 
 const AD_CONFIG = {
   /* developer preview only; 'none' = ads fully off */
@@ -79,61 +79,14 @@ function nextSessionPlayback() {
   return n;
 }
 
-/* Runs before each episode playback; resolves once the ad slot is done. */
+/* Runs before each episode playback; resolves once the ad slot is done.
+   红果模式:强制位只播视频广告,无填充时安静继续播放(不弹外链)。
+   想提高强制位"必有视频"的概率 → 在 AD_CONFIG.preroll.vastTags 里多接几家 VAST 源。 */
 async function playbackAdGate(signal) {
   const n = nextSessionPlayback();
   const mandatory = n > 1 && (n - 1) % AD_EVERY_N === 0;
   if (!mandatory && n !== 1) return;
-  const adShown = await vastPreroll(signal, { skippable: !mandatory });
-  if (signal.aborted) return;
-  if (!adShown && mandatory) await smartlinkContinue(signal);
-}
-
-/* Mandatory slot with no fill → offer the Smartlink partner page in a NEW
-   window and auto-continue playback after a short countdown. The viewer is
-   never left stranded on a blank partner page (bug reported 2026-12-31). */
-const SMARTLINK_CONTINUE_SECONDS = 5;
-function smartlinkContinue(signal) {
-  return new Promise(resolve => {
-    const player = document.getElementById('player');
-    if (!player || signal.aborted) { resolve(); return; }
-    const layer = document.createElement('div');
-    layer.className = 'ad-layer ad-unlock';
-    layer.innerHTML =
-      `<a id="adSmartlinkBtn" href="${SMARTLINK}" target="_blank" rel="noopener" ` +
-      `style="display:block;text-align:center;padding:14px 16px;border:none;border-radius:12px;` +
-      `background:linear-gradient(90deg,#16a34a,#8b5cf6);color:#fff;font-size:16px;font-weight:700;` +
-      `text-decoration:none">打开合作站点(新窗口) · Open partner page</a>` +
-      `<p id="adSmartlinkHint" style="color:rgba(255,255,255,.65);font-size:13px;text-align:center;margin:10px 0 0"></p>`;
-    const btn = layer.querySelector('#adSmartlinkBtn');
-    const hint = layer.querySelector('#adSmartlinkHint');
-    const done = () => {
-      clearInterval(timer);
-      signal.removeEventListener('abort', done);
-      layer.remove();
-      resolve();
-    };
-    btn.addEventListener('click', event => {
-      /* 点击手势里开新窗口最稳;若浏览器拦截弹窗则退回链接默认行为 */
-      const win = window.open(SMARTLINK, '_blank', 'noopener');
-      if (win) event.preventDefault();
-      window.YTVisitorAnalytics?.track?.('smartlink_open');
-      done();
-    });
-    let left = SMARTLINK_CONTINUE_SECONDS;
-    const tick = () => {
-      if (left > 0) {
-        hint.textContent = `已在新窗口打开合作站点 · ${left} 秒后自动继续播放 · auto-continue in ${left}s`;
-        left -= 1;
-      } else {
-        done();
-      }
-    };
-    tick();
-    const timer = setInterval(tick, 1000);
-    signal.addEventListener('abort', done, { once: true });
-    player.appendChild(layer);
-  });
+  await vastPreroll(signal, { skippable: !mandatory });
 }
 
 async function vastPreroll(signal, opts = {}) {
