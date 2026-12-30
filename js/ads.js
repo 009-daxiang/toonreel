@@ -29,6 +29,18 @@
 /* Adsterra Smartlink(asiafilm.org)已于 2026-12-31 移除:强制位无填充时
    不再弹外链按钮,安静继续播放。收益来源回归纯视频贴片 + 横幅。 */
 
+/* ---------- 自助广告(自有店铺推广)----------
+   无 VAST 源或源无填充时,轮播自有商品视频;点击画面打开商品页(新窗口)。
+   video: 竖版轮播视频 720x1280;link: 虾皮商品页;title/price: 画面下方信息条 */
+const SELF_ADS = [
+  {
+    video: 'https://video.yt688.app/uploads/ads/shopee-01.mp4',
+    link: 'https://shopee.tw/product/1118762993/45610747697/',
+    title: '運動休閒鞋 · 多色可選',
+    price: 'NT$808'
+  }
+];
+
 const AD_CONFIG = {
   /* developer preview only; 'none' = ads fully off */
   provider: 'none',
@@ -79,15 +91,97 @@ function nextSessionPlayback() {
 }
 
 /* Runs before each episode playback; resolves once the ad slot is done.
-   红果模式:强制位只播视频广告,无填充时安静继续播放。
-   想提高强制位"必有视频"的概率 → 在 AD_CONFIG.preroll.vastTags 里多接几家 VAST 源。 */
+   广告优先级:VAST 瀑布流 → 自助广告(自有店铺推广)。
+   两者都无 → 安静继续播放。 */
 async function playbackAdGate(signal) {
-  /* 源列表为空(如 HilltopAds 移除后的过渡期)→ 无广告,直接放行 */
-  if (!AD_CONFIG.preroll.vastTags.filter(Boolean).length) return;
+  const hasVast = AD_CONFIG.preroll.vastTags.filter(Boolean).length > 0;
+  if (!hasVast && !SELF_ADS.length) return;
   const n = nextSessionPlayback();
   const mandatory = n > 1 && (n - 1) % AD_EVERY_N === 0;
   if (!mandatory && n !== 1) return;
-  await vastPreroll(signal, { skippable: !mandatory });
+  if (hasVast) {
+    await vastPreroll(signal, { skippable: !mandatory });
+    return;
+  }
+  if (signal.aborted) return;
+  const ad = SELF_ADS[(n - 1) % SELF_ADS.length];
+  await playSelfAd(ad, signal, { skippable: true });
+}
+
+/* 自助广告播放器:商品视频轮播 + 信息条(名称/价格/引导语),
+   点击画面打开商品页(新窗口);skippable 时 5 秒后可跳过。 */
+function playSelfAd(adData, signal, opts = {}) {
+  const player = document.getElementById('player');
+  const skippable = opts.skippable !== false;
+  return new Promise(resolve => {
+    const layer = document.createElement('div');
+    layer.className = 'ad-layer ad-video';
+    layer.innerHTML =
+      '<span class="ad-tag"></span>' +
+      '<video class="ad-video-el selfad-video" playsinline style="cursor:pointer"></video>' +
+      '<div class="selfad-info" style="position:absolute;left:0;right:0;bottom:12%;display:flex;flex-direction:column;align-items:center;gap:4px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.72));padding:18px 12px 12px;pointer-events:none">' +
+      '<b class="selfad-title" style="color:#fff;font-size:15px;font-weight:700"></b>' +
+      '<span class="selfad-price" style="color:#ffd75e;font-size:21px;font-weight:800"></span>' +
+      '<span class="selfad-cta" style="color:rgba(255,255,255,.85);font-size:12px">點擊畫面前往蝦皮購買 · Shopee</span>' +
+      '</div>' +
+      '<button type="button" class="ad-skip" disabled></button>';
+    const video = layer.querySelector('video');
+    const skip = layer.querySelector('button');
+    const tagEl = layer.querySelector('.ad-tag');
+    const info = layer.querySelector('.selfad-info');
+    let left = AD_CONFIG.preroll.skipAfter;
+    let timer = null;
+    let finished = false;
+    function translate() {
+      tagEl.textContent = t('ad_label');
+      info.querySelector('.selfad-title').textContent = adData.title;
+      info.querySelector('.selfad-price').textContent = adData.price;
+      skip.textContent = left > 0 ? t('ad_skip_in', { n: left }) : t('ad_skip_now');
+    }
+    translate();
+    function finish() {
+      if (finished) return;
+      finished = true;
+      clearInterval(timer);
+      signal.removeEventListener('abort', finish);
+      document.removeEventListener('yt688:langchange', translate);
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      layer.remove();
+      resolve();
+    }
+    translate();
+    timer = setInterval(() => {
+      left -= 1;
+      skip.disabled = left > 0;
+      translate();
+      if (left <= 0) clearInterval(timer);
+    }, 1000);
+    video.addEventListener('click', () => {
+      window.YTVisitorAnalytics?.track?.('selfad_click', { product: adData.title });
+      window.open(adData.link, '_blank', 'noopener');
+    });
+    skip.addEventListener('click', () => { if (!finished) window.YTVisitorAnalytics?.track?.('selfad_skip'); finish(); });
+    video.addEventListener('ended', () => { if (!finished) window.YTVisitorAnalytics?.track?.('selfad_complete'); finish(); }, { once: true });
+    video.addEventListener('error', () => {
+      if (!finished) { window.YTVisitorAnalytics?.track?.('selfad_error'); console.warn('[Player] Self-ad media failed; continuing playback.', video.error); }
+      finish();
+    }, { once: true });
+    if (skippable) document.addEventListener('yt688:langchange', translate);
+    signal.addEventListener('abort', finish, { once: true });
+    video.src = adData.video;
+    player.appendChild(layer);
+    const startPlayback = () => { window.YTVisitorAnalytics?.track?.('selfad_play', { product: adData.title }); };
+    video.play().then(startPlayback).catch(() => {
+      if (finished) return;
+      video.muted = true;
+      video.play().then(startPlayback).catch(error => {
+        if (!finished) console.warn('[Player] Self-ad playback failed; continuing.', error);
+        finish();
+      });
+    });
+  });
 }
 
 async function vastPreroll(signal, opts = {}) {
