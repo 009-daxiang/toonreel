@@ -410,16 +410,25 @@ function adsterraBannerNode() {
   return wrap;
 }
 
+/* 展示密度(2026-12-30 起):每页最多 2 位
+   · watch 页:播放器下方 + 页脚上方
+   · drama 列表页:第一组分集之后 + 页脚上方
+   · index/分类页:页脚上方 1 位 */
 function mountAdsterraBanners() {
   try {
-    if (document.querySelector('.ad-banner-slot')) return;
     const player = document.getElementById('player');
-    if (player) {
-      player.insertAdjacentElement('afterend', adsterraBannerNode());
-      return;
-    }
     const footer = document.querySelector('footer');
+    /* watch 页:播放器正下方 */
+    if (player) player.insertAdjacentElement('afterend', adsterraBannerNode());
+    /* 全站:页脚上方;无 <footer> 的页面(如 watch)落在 body 末尾 */
     if (footer) footer.insertAdjacentElement('beforebegin', adsterraBannerNode());
+    else document.body.appendChild(adsterraBannerNode());
+    /* drama 列表页:插入第一组分集(如 1–40)之后,接住长列表滚动 */
+    if (!player) {
+      const picker = document.querySelector('.episode-picker');
+      const firstGroup = picker && picker.querySelector('details.episode-group');
+      if (firstGroup) firstGroup.insertAdjacentElement('afterend', adsterraBannerNode());
+    }
   } catch (e) { console.warn('[Ads] banner mount skipped:', e); }
 }
 
