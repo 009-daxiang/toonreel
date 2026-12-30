@@ -36,7 +36,12 @@ const AD_CONFIG = {
   preroll: {
     enabled: true,
     skipAfter: 5,                       /* seconds before Skip appears */
-    vastTagUrl: 'https://funny-tooth.com/dLmlFnznd.GbN/v/ZoGuUA/SeQmS9NuDZvUol-klPxTsc-2uN/DykfzbMFTAchtANSzFYD0oOvTGM/yrM-Ql' /* HilltopAds VAST 3.0 — live */
+    /* VAST 瀑布流:按顺序请求,主源无填充时自动落到备用源;
+       注册第二家联盟(Monetag/Galaksion 等支持 VAST 的)后把 tag 填进空串处 */
+    vastTags: [
+      'https://funny-tooth.com/dLmlFnznd.GbN/v/ZoGuUA/SeQmS9NuDZvUol-klPxTsc-2uN/DykfzbMFTAchtANSzFYD0oOvTGM/yrM-Ql', /* HilltopAds — primary */
+      ''                                              /* fallback VAST — 待填 */
+    ]
   },
 
   banners: {
@@ -112,16 +117,22 @@ function smartlinkContinue(signal) {
 async function vastPreroll(signal, opts = {}) {
   const player = document.getElementById('player');
   const skippable = opts.skippable !== false;
-  let adData;
-  try {
-    adData = await resolveVastAd(AD_CONFIG.preroll.vastTagUrl, signal);
-  } catch (error) {
-    if (!signal.aborted) { window.YTVisitorAnalytics?.track?.('ad_nofill'); console.warn('[Player] Ad request failed; continuing playback.', error); }
-    return false;
-  }
-  if (signal.aborted || !adData || !adData.mediaUrl) {
-    /* VAST 返回无填充 → 按协议上报 303(no ad),平台才能正确记录请求 */
+  /* VAST 瀑布流:主源无填充时依次尝试备用源,拿到广告才播;
+     每个源自己的 303 错误上报发给自己的平台,互不污染 */
+  let adData = null;
+  for (const tag of AD_CONFIG.preroll.vastTags.filter(Boolean)) {
+    try {
+      adData = await resolveVastAd(tag, signal);
+    } catch (error) {
+      if (!signal.aborted) console.warn('[Player] Ad request failed; trying next source.', error);
+      adData = null;
+    }
+    if (signal.aborted) return false;
+    if (adData && adData.mediaUrl) break;
     fireVastErrors(adData && adData.errorUrls, 303);
+    adData = null;
+  }
+  if (!adData || !adData.mediaUrl) {
     window.YTVisitorAnalytics?.track?.('ad_nofill');
     return false;
   }
