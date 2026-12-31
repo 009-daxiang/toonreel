@@ -110,6 +110,12 @@ const SELF_ADS = [
     link: 'https://shopee.tw/product/1118762993/25929471829/',
     title: '短筒防水雨靴 · 加棉保暖',
     price: 'NT$266'
+  },
+  {
+    video: 'https://video.yt688.app/uploads/ads/shopee-14.mp4',
+    link: 'https://shopee.tw/product/1118762993/28203777733/',
+    title: '透氣網面媽媽鞋 · 黑色',
+    price: 'NT$361'
   }
 ];
 
