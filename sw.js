@@ -1,12 +1,12 @@
 /* Public offline shell. Keep each installation path and release independent. */
 const scope = new URL(self.registration.scope);
-const release = '20261231sa12';
+const release = '20261231sa14';
 const catalogRelease = '20261124c1';
 const accountRelease = '20261124ac1';
 const navigationRelease = '20261124nav1';
 const discoveryRelease = '20261124dis1';
 const subtitleRelease = '202611281939cc1';
-const playerRelease = '20261224pl3';
+const playerRelease = '20261231pl4';
 const discoveryAssets = ['css/discovery.css', 'css/player-layout.css', 'js/app.js', 'js/i18n.js'];
 const heroArt = ['u06', 'u05', 'u08', 'u21'].map(id => '/assets/posters/' + id + '-hero.webp');
 const cachePrefix = 'yt688-shell:' + scope.pathname + ':';

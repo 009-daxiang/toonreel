@@ -95,7 +95,7 @@ const AD_CONFIG = {
 
   preroll: {
     enabled: true,
-    skipAfter: 5,                       /* seconds before Skip appears */
+    skipAfter: 3,                       /* seconds before Skip appears */
     /* VAST 瀑布流:按顺序请求,无填充时自动落到下一个源。
        HilltopAds 已于 2026-12-31 移除(站点申请被拒:流量质量差,无法重审)。
        当前源列表为空 = 强制位暂不播广告,等虾皮自广告或新 VAST 源接入后填入:
@@ -244,6 +244,9 @@ function playSelfAd(adData, signal, opts = {}) {
     }, { once: true });
     if (skippable) document.addEventListener('yt688:langchange', translate);
     signal.addEventListener('abort', finish, { once: true });
+    /* 广告播放期间强制暂停正片(双保险:loadEp 已暂停,这里再保一次) */
+    var mainVideo = document.getElementById('video');
+    if (mainVideo && !mainVideo.paused) { try { mainVideo.pause(); } catch (e) {} }
     video.src = adData.video;
     player.appendChild(layer);
     const startPlayback = () => { window.YTVisitorAnalytics?.track?.('ad_play'); };
@@ -356,6 +359,8 @@ async function vastPreroll(signal, opts = {}) {
       ad.addEventListener('click', () => window.open(adData.clickThrough, '_blank', 'noopener'));
     }
     skip.addEventListener('click', () => { if (!finished) window.YTVisitorAnalytics?.track?.('ad_skip'); finish(); });
+    var mainVideo = document.getElementById('video');
+    if (mainVideo && !mainVideo.paused) { try { mainVideo.pause(); } catch (e) {} }
     ad.src = adData.mediaUrl;
     player.appendChild(layer);
     const startPlayback = () => { if (!played) { played = true; reportShown(); window.YTVisitorAnalytics?.track?.('ad_play'); } };

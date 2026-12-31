@@ -807,6 +807,8 @@ async function boot() {
     updateFavBtns();
     if (event.detail.kind !== 'identity') return;
     // A continuing video must never add the previous viewer's position to the new account.
+    // 廣告層還在播放時不重載:避免身份變更把剛開始的廣告攔腰打斷。
+    if (document.querySelector('.ad-layer')) return;
     activeMedia = null;
     video.pause();
     if (!document.hidden) loadEp(false);
