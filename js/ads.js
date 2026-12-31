@@ -74,6 +74,12 @@ const SELF_ADS = [
     link: 'https://shopee.tw/product/1118762993/24382874342/',
     title: '軟皮樂福鞋 · 白/黑兩色',
     price: 'NT$276'
+  },
+  {
+    video: 'https://video.yt688.app/uploads/ads/shopee-08.mp4',
+    link: 'https://shopee.tw/product/1118762993/51711760469/',
+    title: '動漫主題斜背包 · 黑/白兩色',
+    price: 'NT$510'
   }
 ];
 
