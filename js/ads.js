@@ -202,6 +202,16 @@ function playSelfAd(adData, signal, opts = {}) {
       info.querySelector('.selfad-price').textContent = adData.price;
       skip.textContent = left > 0 ? t('ad_skip_in', { n: left }) : t('ad_skip_now');
     }
+    /* 倒计时:广告标签实时显示剩余秒数(元数据就绪后按视频时长计算) */
+    function showRemain() {
+      if (Number.isFinite(video.duration) && video.duration > 0) {
+        tagEl.textContent = `${t('ad_label')} · ${Math.max(0, Math.ceil(video.duration - video.currentTime))}s`;
+      } else {
+        tagEl.textContent = t('ad_label');
+      }
+    }
+    video.addEventListener('loadedmetadata', showRemain);
+    video.addEventListener('timeupdate', showRemain);
     translate();
     function finish() {
       if (finished) return;
