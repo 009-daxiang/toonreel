@@ -62,6 +62,12 @@ const SELF_ADS = [
     link: 'https://shopee.tw/product/1118762993/49711241727/',
     title: '復古運動鞋 · 多色可選',
     price: 'NT$548'
+  },
+  {
+    video: 'https://video.yt688.app/uploads/ads/shopee-06.mp4',
+    link: 'https://shopee.tw/product/1118762993/52968598752/',
+    title: '民族風繡花老爹鞋 · 多色',
+    price: 'NT$433'
   }
 ];
 
