@@ -68,6 +68,12 @@ const SELF_ADS = [
     link: 'https://shopee.tw/product/1118762993/52968598752/',
     title: '民族風繡花老爹鞋 · 多色',
     price: 'NT$433'
+  },
+  {
+    video: 'https://video.yt688.app/uploads/ads/shopee-07.mp4',
+    link: 'https://shopee.tw/product/1118762993/24382874342/',
+    title: '軟皮樂福鞋 · 白/黑兩色',
+    price: 'NT$276'
   }
 ];
 
