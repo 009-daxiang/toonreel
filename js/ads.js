@@ -92,6 +92,24 @@ const SELF_ADS = [
     link: 'https://shopee.tw/product/1118762993/28945223029/',
     title: '可愛小熊厚底拖鞋 · 夏新款',
     price: 'NT$500'
+  },
+  {
+    video: 'https://video.yt688.app/uploads/ads/shopee-11.mp4',
+    link: 'https://shopee.tw/product/1118762993/25681353594/',
+    title: '大碼帆布一腳蹬 · 35-43碼',
+    price: 'NT$403'
+  },
+  {
+    video: 'https://video.yt688.app/uploads/ads/shopee-12.mp4',
+    link: 'https://shopee.tw/product/1118762993/52860718181/',
+    title: '時尚防水雨靴 · 男女款',
+    price: 'NT$255'
+  },
+  {
+    video: 'https://video.yt688.app/uploads/ads/shopee-13.mp4',
+    link: 'https://shopee.tw/product/1118762993/25929471829/',
+    title: '短筒防水雨靴 · 加棉保暖',
+    price: 'NT$266'
   }
 ];
 
