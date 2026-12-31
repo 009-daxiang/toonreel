@@ -162,7 +162,7 @@ async function playbackAdGate(signal) {
   }
   if (signal.aborted) return;
   /* 虾皮自广告仅展示给台湾访客(蝦皮台灣無法跨境下單) */
-  if (!isTwVisitor()) { window.YTVisitorAnalytics?.track?.('selfad_skip_non_tw'); return; }
+  if (!isTwVisitor()) return;
   /* 轮换独立计数:每播一条自广告就 +1,保证每个产品都能轮到
      (不能用 (n-1)%N——6 恰好能被产品数整除,会导致永远播第一个) */
   let rot = 0;
@@ -223,20 +223,20 @@ function playSelfAd(adData, signal, opts = {}) {
       if (left <= 0) clearInterval(timer);
     }, 1000);
     video.addEventListener('click', () => {
-      window.YTVisitorAnalytics?.track?.('selfad_click', { product: adData.title });
+      window.YTVisitorAnalytics?.track?.('smartlink_open');
       window.open(adData.link, '_blank', 'noopener');
     });
-    skip.addEventListener('click', () => { if (!finished) window.YTVisitorAnalytics?.track?.('selfad_skip'); finish(); });
-    video.addEventListener('ended', () => { if (!finished) window.YTVisitorAnalytics?.track?.('selfad_complete'); finish(); }, { once: true });
+    skip.addEventListener('click', () => { if (!finished) window.YTVisitorAnalytics?.track?.('ad_skip'); finish(); });
+    video.addEventListener('ended', () => { if (!finished) window.YTVisitorAnalytics?.track?.('ad_complete'); finish(); }, { once: true });
     video.addEventListener('error', () => {
-      if (!finished) { window.YTVisitorAnalytics?.track?.('selfad_error'); console.warn('[Player] Self-ad media failed; continuing playback.', video.error); }
+      if (!finished) { window.YTVisitorAnalytics?.track?.('ad_error'); console.warn('[Player] Self-ad media failed; continuing playback.', video.error); }
       finish();
     }, { once: true });
     if (skippable) document.addEventListener('yt688:langchange', translate);
     signal.addEventListener('abort', finish, { once: true });
     video.src = adData.video;
     player.appendChild(layer);
-    const startPlayback = () => { window.YTVisitorAnalytics?.track?.('selfad_play', { product: adData.title }); };
+    const startPlayback = () => { window.YTVisitorAnalytics?.track?.('ad_play'); };
     video.play().then(startPlayback).catch(() => {
       if (finished) return;
       video.muted = true;
