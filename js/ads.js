@@ -116,6 +116,12 @@ const SELF_ADS = [
     link: 'https://shopee.tw/product/1118762993/28203777733/',
     title: '透氣網面媽媽鞋 · 黑色',
     price: 'NT$361'
+  },
+  {
+    video: 'https://video.yt688.app/uploads/ads/shopee-15.mp4',
+    link: 'https://shopee.tw/product/1118762993/49171089136/',
+    title: '旅行健身折叠包 · 大容量',
+    price: 'NT$118'
   }
 ];
 
