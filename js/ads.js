@@ -56,6 +56,12 @@ const SELF_ADS = [
     link: 'https://shopee.tw/product/1118762993/25379630233/',
     title: '帆布休閒鞋 · 多色可選',
     price: 'NT$536'
+  },
+  {
+    video: 'https://video.yt688.app/uploads/ads/shopee-05.mp4',
+    link: 'https://shopee.tw/product/1118762993/49711241727/',
+    title: '復古運動鞋 · 多色可選',
+    price: 'NT$548'
   }
 ];
 
