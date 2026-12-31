@@ -80,6 +80,12 @@ const SELF_ADS = [
     link: 'https://shopee.tw/product/1118762993/51711760469/',
     title: '動漫主題斜背包 · 黑/白兩色',
     price: 'NT$510'
+  },
+  {
+    video: 'https://video.yt688.app/uploads/ads/shopee-09.mp4',
+    link: 'https://shopee.tw/product/1118762993/27995128995/',
+    title: '漆皮細跟高跟鞋 · 黑/裸兩色',
+    price: 'NT$630'
   }
 ];
 

@@ -1,6 +1,6 @@
 /* Public offline shell. Keep each installation path and release independent. */
 const scope = new URL(self.registration.scope);
-const release = '20261231sa9';
+const release = '20261231sa10';
 const catalogRelease = '20261124c1';
 const accountRelease = '20261124ac1';
 const navigationRelease = '20261124nav1';
